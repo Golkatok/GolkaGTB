@@ -2038,6 +2038,21 @@ body.sheet-open {
 .select-button > span:first-child { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .select-button > span:last-child { color: var(--tg-blue-text); flex-shrink: 0; }
 
+.row > .select-control,
+.row > select {
+  width: auto;
+  flex: 0 0 auto;
+  min-width: 118px;
+  max-width: 46%;
+}
+
+.row > .select-control .select-button {
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  font-size: 13.5px;
+}
+
 .control-popup {
   position: fixed;
   z-index: 9999;

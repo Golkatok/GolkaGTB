@@ -2709,7 +2709,7 @@ function renderDmSettingsHtml(dm, focus = '') {
     <div class="card tg-group">
       <div class="row">
         <div class="row-body"><strong>Язык бота и приложения</strong><small>Синхронизируется с языком в боте</small></div>
-        <select data-dm-lang aria-label="Язык" style="width:auto;min-width:128px;min-height:36px;padding:6px 10px">
+        <select data-dm-lang aria-label="Язык" style="width:auto;flex:0 0 auto;min-width:118px;max-width:46%;min-height:36px;padding:6px 10px">
           ${Object.entries(dm?.languages || { ru: 'Русский', en: 'English', uk: 'Українська', es: 'Español' }).map(([code, name]) =>
             `<option value="${escR(code)}" ${(dm?.language || window.GolkaI18n?.getLang?.() || 'ru') === code ? 'selected' : ''}>${escR(name)}</option>`
           ).join('')}
