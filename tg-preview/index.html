@@ -404,7 +404,7 @@ document.addEventListener('click',async e=>{const el=e.target.closest('button');
 document.addEventListener('input',e=>{if(e.target.id==='group-search'){const q=e.target.value.toLocaleLowerCase();document.querySelectorAll('[data-select-group]').forEach(b=>b.hidden=!b.dataset.title.includes(q))}});
 document.addEventListener('submit',async e=>{if(!['editor','mode-form','ai-model-form'].includes(e.target.id))return;e.preventDefault();const form=e.target,submit=form.querySelector('[type=submit]');submit.disabled=true;try{if(form.id==='editor')await save(form.dataset.key,document.getElementById('editor-text').value);else if(form.id==='mode-form')await save('mode',document.getElementById('mode-select').value);else await save('ai_chat_source',document.getElementById('model-select').value);closeDialog()}catch(error){const area=form.id==='ai-model-form'?document.getElementById('model-save-error'):null;if(area){area.textContent=error.message;area.hidden=false}else toast(error.message)}finally{submit.disabled=false}});
 
-document.getElementById('dialog').addEventListener('cancel',e=>{e.preventDefault();closeDialog()});document.getElementById('dialog').addEventListener('close',()=>{if(!document.getElementById('dialog').open){sheetHistory=[];sheetPage=null;document.body.classList.remove('sheet-open')}});
+document.getElementById('dialog').addEventListener('cancel',e=>{e.preventDefault();closeDialog()});document.getElementById('dialog').addEventListener('close',()=>{if(!document.getElementById('dialog').open&&!window._golkaSuspendingDialog){sheetHistory=[];sheetPage=null;document.body.classList.remove('sheet-open')}});
 
 let historyBusy=false;
 async function loadWalletHistory(){
@@ -587,7 +587,7 @@ function switchToLegacy(){
   location.replace(u.href);
 }
 function showLagPrompt(){
-  if(isPowerSaveOn()||lagPromptDismissedSession||isLagPromptNever()||lagPromptOpen)return;
+  if(isPowerSaveOn()||lagPromptDismissedSession||isLagPromptNever()||lagPromptOpen||window._golkaAdShowing)return;
   const d=document.getElementById('tg-lag-prompt');
   if(!d)return;
   stopFpsMonitor();

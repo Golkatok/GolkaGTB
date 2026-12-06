@@ -2424,7 +2424,39 @@ async function watchAdsgram(purpose, target = '', promoToken = '') {
       body: JSON.stringify({ purpose, target }),
     });
     const controller = sdk.init({ blockId: String(intent.block_id || '63980') });
-    await controller.show();
+    const dlg = document.getElementById('dialog');
+    const lagDlg = document.getElementById('tg-lag-prompt');
+    const dlgBody = document.getElementById('dialog-body');
+    const reopenDialog = !!(dlg?.open && !dlg.classList.contains('is-closing'));
+    const savedScroll = dlgBody ? dlgBody.scrollTop : 0;
+    window._golkaAdShowing = true;
+    if (lagDlg?.open) {
+      try {
+        if (typeof closeLagPrompt === 'function') closeLagPrompt();
+        else lagDlg.close();
+      } catch {}
+    }
+    if (reopenDialog) {
+      window._golkaSuspendingDialog = true;
+      dlg.classList.remove('is-closing');
+      document.body.classList.remove('sheet-open');
+      try { dlg.close(); } catch {}
+    }
+    try {
+      await controller.show();
+    } finally {
+      window._golkaAdShowing = false;
+      if (reopenDialog) {
+        try {
+          dlg.classList.remove('is-closing');
+          if (!dlg.open) dlg.showModal();
+          document.body.classList.add('sheet-open');
+          if (typeof syncSheetViewport === 'function') syncSheetViewport();
+          if (dlgBody) dlgBody.scrollTop = savedScroll;
+        } catch {}
+        setTimeout(() => { window._golkaSuspendingDialog = false; }, 0);
+      }
+    }
 
     const deadline = Date.now() + 9000;
     let status = null;
@@ -2949,7 +2981,7 @@ window.openPromoAdsSheet = async function openPromoAdsSheet(token) {
   const paint = async () => {
     try {
       const snap = await fetchRewardsSnapshot(token);
-      if (!document.getElementById('dialog')?.open) {
+      if (!document.getElementById('dialog')?.open && !window._golkaSuspendingDialog) {
         clearInterval(window.golkaRewards.promoTimer);
         window.golkaRewards.promoTimer = null;
         return;
@@ -2966,7 +2998,7 @@ window.openPromoAdsSheet = async function openPromoAdsSheet(token) {
   await paint();
   window.golkaRewards.promoTimer = setInterval(() => {
     const p = window.golkaRewards.snapshot?.promo_ads;
-    if (!document.getElementById('dialog')?.open || !p || p.cooldown_left <= 0) {
+    if ((!document.getElementById('dialog')?.open && !window._golkaSuspendingDialog) || !p || p.cooldown_left <= 0) {
       clearInterval(window.golkaRewards.promoTimer);
       window.golkaRewards.promoTimer = null;
       return;

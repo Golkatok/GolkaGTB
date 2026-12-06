@@ -356,7 +356,7 @@ function switchToLegacy(){
   location.replace(u.href);
 }
 function showLagPrompt(){
-  if(isPowerSaveOn()||lagPromptDismissedSession||isLagPromptNever()||lagPromptOpen)return;
+  if(isPowerSaveOn()||lagPromptDismissedSession||isLagPromptNever()||lagPromptOpen||window._golkaAdShowing)return;
   const d=document.getElementById('tg-lag-prompt');
   if(!d)return;
   stopFpsMonitor();

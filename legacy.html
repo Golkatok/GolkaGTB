@@ -2,9 +2,9 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#000000"><meta name="color-scheme" content="dark"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://telegram.org https://sad.adsgram.ai; style-src 'self' 'unsafe-inline' https:; img-src 'self' blob: data: https:; media-src 'self' blob: https:; frame-src 'self' https:; font-src 'self' data: https:; connect-src https:; base-uri 'none'; form-action 'none'">
-<meta name="golka-cache-version" content="8c0ed9dc1a4edefc">
+<meta name="golka-cache-version" content="190542da1fd31ebb">
 <script>try{var _sp=new URLSearchParams(location.search),_d=_sp.get('design');var _m=String(location.hash||'').match(/(?:^|[#&])tgWebAppData=([^&]+)/)||String(location.search||'').match(/(?:^\?|&)tgWebAppData=([^&]+)/);if(_m&&_m[1]){try{sessionStorage.setItem('golka.tgInitData',decodeURIComponent(_m[1]))}catch(_){try{sessionStorage.setItem('golka.tgInitData',_m[1])}catch(__){}}}if(_d==='tg'){localStorage.setItem('golka.uiDesign','tg');var _u=new URL('index.html',location.href);_u.search=location.search;_u.hash=location.hash;location.replace(_u.href);}else if(_d==='legacy'){localStorage.setItem('golka.uiDesign','legacy');}if(localStorage.getItem('golka.powerSave')==='1')document.documentElement.classList.add('tg-power-save');if(localStorage.getItem('golka.theme')==='winter')document.documentElement.setAttribute('data-theme','winter');var _ql=_sp.get('lang')||localStorage.getItem('golka.lang')||window.Telegram?.WebApp?.initDataUnsafe?.user?.language_code||'';if(_ql){var _lc=String(_ql).split(/[-_]/)[0].toLowerCase();document.documentElement.lang=(_lc==='ru'?'ru':'en');}}catch(e){}</script>
-<script src="local-cache.js?v=8c0ed9dc1a4edefc"></script>
+<script src="local-cache.js?v=190542da1fd31ebb"></script>
 <title>Golka GTB · Мини-приложение</title>
 <script src="https://telegram.org/js/telegram-web-app.js" async id="tg-sdk"></script>
 <script src="https://sad.adsgram.ai/js/sad.min.js" async></script>
@@ -99,10 +99,10 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(120px 
 
 html.tg-power-save *,html.tg-power-save *:before,html.tg-power-save *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 </style>
-<link rel="stylesheet" href="beta.css?v=8c0ed9dc1a4edefc">
-<link rel="stylesheet" href="banners.css?v=8c0ed9dc1a4edefc">
-<link rel="stylesheet" href="controls.css?v=8c0ed9dc1a4edefc">
-<link rel="stylesheet" href="sheets.css?v=8c0ed9dc1a4edefc">
+<link rel="stylesheet" href="beta.css?v=190542da1fd31ebb">
+<link rel="stylesheet" href="banners.css?v=190542da1fd31ebb">
+<link rel="stylesheet" href="controls.css?v=190542da1fd31ebb">
+<link rel="stylesheet" href="sheets.css?v=190542da1fd31ebb">
 </head>
 <body>
 <div id="app-boot" role="status" aria-live="polite"><div class="loader"></div><strong>Загружаем GolkaGTB</strong><span>Подготавливаем приложение и аватарки</span><button id="app-boot-skip" hidden>Пропустить загрузку</button></div>
@@ -230,7 +230,7 @@ document.addEventListener('click',async e=>{const el=e.target.closest('button');
 document.addEventListener('input',e=>{if(e.target.id==='group-search'){const q=e.target.value.toLocaleLowerCase();document.querySelectorAll('[data-select-group]').forEach(b=>b.hidden=!b.dataset.title.includes(q))}});
 document.addEventListener('submit',async e=>{if(!['editor','mode-form','ai-model-form'].includes(e.target.id))return;e.preventDefault();const form=e.target,submit=form.querySelector('[type=submit]');submit.disabled=true;try{if(form.id==='editor')await save(form.dataset.key,document.getElementById('editor-text').value);else if(form.id==='mode-form')await save('mode',document.getElementById('mode-select').value);else await save('ai_chat_source',document.getElementById('model-select').value);closeDialog()}catch(error){const area=form.id==='ai-model-form'?document.getElementById('model-save-error'):null;if(area){area.textContent=error.message;area.hidden=false}else toast(error.message)}finally{submit.disabled=false}});
 
-document.getElementById('dialog').addEventListener('cancel',e=>{e.preventDefault();closeDialog()});document.getElementById('dialog').addEventListener('close',()=>{if(!document.getElementById('dialog').open){sheetHistory=[];sheetPage=null;document.body.classList.remove('sheet-open')}});
+document.getElementById('dialog').addEventListener('cancel',e=>{e.preventDefault();closeDialog()});document.getElementById('dialog').addEventListener('close',()=>{if(!document.getElementById('dialog').open&&!window._golkaSuspendingDialog){sheetHistory=[];sheetPage=null;document.body.classList.remove('sheet-open')}});
 let historyBusy=false;
 async function loadWalletHistory(){const asset=state.currency,group=state.group;if(state.walletHistory[asset]||historyBusy)return;historyBusy=true;try{const result=state.demo?{items:[{id:3,title:'Работа',amount:82,asset,created:Date.now()/1000-300},{id:2,title:'Покупка фермы',amount:-1200,asset,created:Date.now()/1000-3000},{id:1,title:'Перевод',amount:500,asset,created:Date.now()/1000-86000}],next:null}:await request('/groups/'+group+'/history',{method:'POST',body:JSON.stringify({asset})});if(state.group!==group)return;state.walletHistory[asset]=result;if(state.view==='wallet'&&state.currency===asset)paintWalletHistory()}catch(error){if(state.group===group)toast(error.message)}finally{historyBusy=false;if(state.view==='wallet'&&!state.walletHistory[state.currency]&&state.currency!==asset)loadWalletHistory()}}
 function paintWalletHistory(){const area=document.querySelector('.wallet-history');if(!area)return;const entries=state.walletHistory[state.currency];area.innerHTML=`<div class="heading"><h3>История</h3><button class="history-all" data-action="history">Все ›</button></div>${entries?entries.items.length?historyRows(entries.items.slice(0,3)):empty('Операций пока нет.','wallet'):'<div class="caption">Загружаем операции…</div>'}`}
@@ -291,10 +291,10 @@ function bindTelegramWebApp(){
 bindTelegramWebApp();
 document.getElementById('tg-sdk')?.addEventListener('load',bindTelegramWebApp);
 </script>
-<script src="i18n.js?v=8c0ed9dc1a4edefc"></script>
-<script src="flows.js?v=8c0ed9dc1a4edefc"></script>
-<script src="subscriptions.js?v=8c0ed9dc1a4edefc"></script>
-<script src="banners.js?v=8c0ed9dc1a4edefc"></script>
+<script src="i18n.js?v=190542da1fd31ebb"></script>
+<script src="flows.js?v=190542da1fd31ebb"></script>
+<script src="subscriptions.js?v=190542da1fd31ebb"></script>
+<script src="banners.js?v=190542da1fd31ebb"></script>
 
 
 <script>
@@ -306,8 +306,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-ai-t
 document.addEventListener('submit',async e=>{if(e.target.id!=='ai-task-editor')return;e.preventDefault();const f=e.target,b=f.querySelector('[type=submit]');b.disabled=true;try{if(String(state.group)!==f.dataset.group)throw Error('Группа изменилась.');const d=new FormData(f);await aiTaskChange({action:'save',...(f.dataset.id?{id:Number(f.dataset.id)}:{}),name:d.get('name'),source:d.get('source'),interval:Number(d.get('interval'))*60,prompt:d.get('prompt'),search_query:d.get('search_query')});closeDialog();toast('Задача сохранена на паузе')}catch(error){if(error.code==='plan_required')showModelPlanUpgrade(error.requiredPlan);else document.getElementById('ai-task-error').textContent=error.message}finally{b.disabled=false}});
 </script>
 
-<script src="catalog.js?v=8c0ed9dc1a4edefc"></script>
-<script src="controls.js?v=8c0ed9dc1a4edefc"></script>
-<script src="rewards.js?v=8c0ed9dc1a4edefc"></script>
+<script src="catalog.js?v=190542da1fd31ebb"></script>
+<script src="controls.js?v=190542da1fd31ebb"></script>
+<script src="rewards.js?v=190542da1fd31ebb"></script>
 </body>
 </html>
