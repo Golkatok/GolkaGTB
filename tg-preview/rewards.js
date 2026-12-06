@@ -21,11 +21,12 @@ function escR(v) {
 
 function durR(sec) {
   sec = Math.max(0, Math.ceil(Number(sec) || 0));
-  if (!sec) return 'Доступно сейчас';
+  const en = !!window.GolkaI18n?.isEn?.();
+  if (!sec) return en ? 'Available now' : 'Доступно сейчас';
   const h = Math.floor(sec / 3600);
   const m = Math.floor((sec % 3600) / 60);
   const s = sec % 60;
-  return [h ? h + 'ч' : '', m ? m + 'м' : '', (!h && !m) || s ? s + 'с' : ''].filter(Boolean).join(' ');
+  return [h ? h + (en ? 'h' : 'ч') : '', m ? m + (en ? 'm' : 'м') : '', (!h && !m) || s ? s + (en ? 's' : 'с') : ''].filter(Boolean).join(' ');
 }
 
 function ensureSnowLayer(active) {
@@ -71,6 +72,10 @@ window.syncRewardsFromMe = function syncRewardsFromMe(me) {
   if (!me) return;
   if (typeof me.gtbucks === 'number') window.golkaRewards.gtbucks = me.gtbucks;
   if (me.theme) window.applyGolkaTheme(me.theme);
+  if (me.language) {
+    window.golkaRewards.language = me.language;
+    window.applyGolkaLang?.(me.language);
+  }
 };
 
 async function fetchRewardsSnapshot(promoToken = '') {
@@ -169,6 +174,8 @@ async function fetchDmSettings() {
       ad_consent: true,
       theme: window.golkaRewards.theme,
       gtbucks: window.golkaRewards.gtbucks || 12,
+      language: window.GolkaI18n?.getLang?.() || 'ru',
+      languages: { ru: 'Русский', en: 'English', uk: 'Українська', es: 'Español' },
     };
     window.golkaRewards.dmSettings = dm;
     return dm;
@@ -177,6 +184,7 @@ async function fetchDmSettings() {
   window.golkaRewards.dmSettings = dm;
   if (typeof dm?.gtbucks === 'number') window.golkaRewards.gtbucks = dm.gtbucks;
   if (dm?.theme) window.applyGolkaTheme(dm.theme);
+  if (dm?.language) window.applyGolkaLang?.(dm.language);
   return dm;
 }
 
@@ -187,6 +195,7 @@ async function runDmSettingsAction(payload) {
     else if (payload.action === 'reminders') dm.reminders.enabled = !!payload.enabled;
     else if (payload.action === 'force_adult_consent') dm.gtb_premium.force_adult_consent = !!payload.enabled;
     else if (payload.action === 'ad_consent') dm.ad_consent = true;
+    else if (payload.action === 'language') dm.language = payload.value;
     toast('Обновлено в демонстрации');
     return dm;
   }
@@ -197,12 +206,13 @@ async function runDmSettingsAction(payload) {
   window.golkaRewards.dmSettings = dm;
   if (typeof dm?.gtbucks === 'number') window.golkaRewards.gtbucks = dm.gtbucks;
   if (dm?.theme) window.applyGolkaTheme(dm.theme);
+  if (dm?.language) window.applyGolkaLang?.(dm.language);
   return dm;
 }
 
 function fmtProofDate(ts) {
   try {
-    return new Date(Number(ts || 0) * 1000).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    return new Date(Number(ts || 0) * 1000).toLocaleString(window.GolkaI18n?.locale?.() || 'ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   } catch {
     return '';
   }
@@ -506,6 +516,14 @@ function renderDmSettingsHtml(dm, focus = '') {
 
     <div class="tg-section-title">Интерфейс приложения</div>
     <div class="card tg-group">
+      <div class="row">
+        <div class="row-body"><strong>Язык бота и приложения</strong><small>Синхронизируется с языком в боте</small></div>
+        <select data-dm-lang aria-label="Язык" style="width:auto;min-width:128px;min-height:36px;padding:6px 10px">
+          ${Object.entries(dm?.languages || { ru: 'Русский', en: 'English', uk: 'Українська', es: 'Español' }).map(([code, name]) =>
+            `<option value="${escR(code)}" ${(dm?.language || window.GolkaI18n?.getLang?.() || 'ru') === code ? 'selected' : ''}>${escR(name)}</option>`
+          ).join('')}
+        </select>
+      </div>
       <div class="row">
         <div class="row-body"><strong>Режим энергосбережения</strong><small>Отключает все анимации интерфейса</small></div>
         <button type="button" class="switch" role="switch" aria-label="Режим энергосбережения" aria-checked="${!!ps}" data-ui-pref="power-save"></button>
@@ -1115,4 +1133,23 @@ document.addEventListener('submit', async e => {
   if (document.documentElement.getAttribute('data-theme') === 'winter') {
     ensureSnowLayer(true);
   }
+
+  document.addEventListener('change', async e => {
+  const langSel = e.target.closest('[data-dm-lang]');
+  if (!langSel || langSel.disabled) return;
+  const val = langSel.value;
+  langSel.disabled = true;
+  try {
+    const dm = await runDmSettingsAction({ action: 'language', value: val });
+    window.applyGolkaLang?.(dm?.language || val, { rerender: true });
+    if (document.getElementById('dialog')?.open) {
+      document.getElementById('dialog-body').innerHTML = renderDmSettingsHtml(dm);
+    }
+    toast('Язык обновлён');
+  } catch (err) {
+    toast(err.message);
+  } finally {
+    if (langSel.isConnected) langSel.disabled = false;
+  }
+});
 })();

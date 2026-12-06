@@ -601,7 +601,7 @@ function moderation(){
 }
 
 function historyRows(items){
-  return items.map(r=>`<div class="history-row"><span class="history-avatar">${icon(/Работа/.test(r.title)?'work':/ферм|Покупка|Магазин/.test(r.title)?'wallet':'user')}</span><div><strong>${esc(r.title)}</strong><small>${fmtDate(r.created)}</small></div><span class="history-amount ${r.amount>0?'positive':''}">${r.amount>0?'+':r.amount<0?'−':''}${money(Math.abs(r.amount))} ${r.asset==='energy'?boltInline():'C₲'}</span></div>`).join('');
+  return items.map(r=>`<div class="history-row"><span class="history-avatar">${icon(/Работа|Work/i.test(r.title)?'work':/ферм|Покупка|Магазин|Farm|Purchase|Shop/i.test(r.title)?'wallet':'user')}</span><div><strong>${esc(r.title)}</strong><small>${fmtDate(r.created)}</small></div><span class="history-amount ${r.amount>0?'positive':''}">${r.amount>0?'+':r.amount<0?'−':''}${money(Math.abs(r.amount))} ${r.asset==='energy'?boltInline():'C₲'}</span></div>`).join('');
 }
 
 function filterWalletItems(items){
@@ -802,7 +802,7 @@ function render(){
 }
 
 function navigate(view,push=true){if(view===state.view)return;const isRoot=['home','wallet','events','profile'].includes(view);navDir=isRoot?'tab':(push?'push':'fade');if(isRoot)state.history=[];else if(push)state.history.push(state.view);state.view=view;haptic();render();window.scrollTo({top:0,behavior:'instant'})}
-async function loadGroup(id){state.loading=true;main.innerHTML='<div class="loading"><div><div class="loader"></div>Синхронизируем группу…</div></div>';try{state.data=state.demo?makeDemo(id):await request('/groups/'+encodeURIComponent(id));state.group=id;window.GolkaCache?.prefs.set('selectedGroup',String(id));const g=state.data.group;document.getElementById('group-title').textContent=g.title;const avatar=document.getElementById('group-avatar');avatar.dataset.avatar='/groups/'+g.id+'/avatar';avatar.dataset.fallback=Array.from(g.title)[0];avatar.textContent=avatar.dataset.fallback;delete avatar.dataset.avatarLoaded;document.getElementById('group-picker').hidden=false;state.bot=state.data.bot_username||state.bot;render()}catch(e){showError(e.message)}finally{state.loading=false}}
+async function loadGroup(id){state.loading=true;main.innerHTML='<div class="loading"><div><div class="loader"></div>Синхронизируем группу…</div></div>';try{state.data=state.demo?makeDemo(id):await request('/groups/'+encodeURIComponent(id));if(state.data?.language)window.applyGolkaLang?.(state.data.language);state.group=id;window.GolkaCache?.prefs.set('selectedGroup',String(id));const g=state.data.group;document.getElementById('group-title').textContent=g.title;const avatar=document.getElementById('group-avatar');avatar.dataset.avatar='/groups/'+g.id+'/avatar';avatar.dataset.fallback=Array.from(g.title)[0];avatar.textContent=avatar.dataset.fallback;delete avatar.dataset.avatarLoaded;document.getElementById('group-picker').hidden=false;state.bot=state.data.bot_username||state.bot;render()}catch(e){showError(e.message)}finally{state.loading=false}}
 """.replace("__DEMO_FOOTER__", demo_footer)
 
     tg_wallet_hist_and_guide_js = r"""
@@ -1065,6 +1065,8 @@ PREPAINT_HEAD_JS = (
     "_u2.search=location.search;_u2.hash=location.hash;location.replace(_u2.href);}"
     "if(localStorage.getItem('golka.powerSave')==='1')document.documentElement.classList.add('tg-power-save');"
     "if(localStorage.getItem('golka.theme')==='winter')document.documentElement.setAttribute('data-theme','winter');"
+    "var _ql=_sp.get('lang')||localStorage.getItem('golka.lang')||window.Telegram?.WebApp?.initDataUnsafe?.user?.language_code||'';"
+    "if(_ql){var _lc=String(_ql).split(/[-_]/)[0].toLowerCase();document.documentElement.lang=(_lc==='ru'?'ru':'en');}"
     "}catch(e){}</script>"
 )
 
@@ -1072,6 +1074,7 @@ PREPAINT_HEAD_JS = (
 def assemble_preview(main_preview_js: str, tasks_js: str):
     parts = [
         ("local-cache (no SW)", LOCAL_CACHE_NO_SW.strip()),
+        ("i18n.js", (ROOT / "i18n.js").read_text(encoding="utf-8").strip()),
         ("flows.js", (ROOT / "flows.js").read_text(encoding="utf-8").strip()),
         ("beta UI override", BETA_OVERRIDE_JS.strip()),
         ("subscriptions.js", (ROOT / "subscriptions.js").read_text(encoding="utf-8").strip()),
@@ -1124,7 +1127,8 @@ def assemble_preview(main_preview_js: str, tasks_js: str):
         legacy_prod,
         count=1,
     )
-    legacy_preview = legacy_preview.replace('?v=3454a29f90ddb8f7', f'?v={PREVIEW_VER}')
+    legacy_preview = re.sub(r'\?v=(?:[0-9a-f]{16}|BUILD)\b', f'?v={PREVIEW_VER}', legacy_preview)
+    shutil.copyfile(ROOT / "i18n.js", OUT_DIR / "i18n.js")
     shutil.copyfile(ROOT / "rewards.js", OUT_DIR / "rewards.js")
     OUT_LEGACY_HTML.write_text(legacy_preview, encoding="utf-8", newline="\n")
     return bundle
@@ -1165,6 +1169,7 @@ def assemble_production(main_prod_js: str, tasks_js: str):
 <script>
 {main_prod_js}
 </script>
+<script src="i18n.js?v=BUILD"></script>
 <script src="flows.js?v=BUILD"></script>
 <script>
 {BETA_OVERRIDE_JS.strip()}
