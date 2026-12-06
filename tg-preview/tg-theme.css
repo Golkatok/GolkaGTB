@@ -2882,7 +2882,7 @@ html.tg-power-save .bottom-nav {
 
 /* Limited Winter Theme */
 html[data-theme="winter"] {
-  --bg: #06101f;
+  --bg: #040914;
   --card: #0d1b2f;
   --elevated: #142640;
   --input-bg: #102138;
@@ -2901,7 +2901,9 @@ html[data-theme="winter"] {
 
 html[data-theme="winter"],
 html[data-theme="winter"] body {
-  background: radial-gradient(circle at 50% -10%, #12294a 0%, #06101f 55%, #040914 100%) fixed;
+  background:
+    radial-gradient(ellipse at 50% 108%, rgba(45, 130, 215, 0.28) 0%, transparent 62%),
+    linear-gradient(180deg, #040914 0%, #071528 50%, #132e52 100%) fixed;
 }
 
 html[data-theme="winter"] .bottom-nav {

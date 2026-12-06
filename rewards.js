@@ -59,7 +59,7 @@ window.applyGolkaTheme = function applyGolkaTheme(themeInfo) {
   }
   try { localStorage.setItem('golka.theme', active); } catch {}
   try {
-    const color = active === 'winter' ? '#06101f' : '#000000';
+    const color = active === 'winter' ? '#040914' : '#000000';
     window.Telegram?.WebApp?.setHeaderColor?.(color);
     window.Telegram?.WebApp?.setBackgroundColor?.(color);
   } catch {}

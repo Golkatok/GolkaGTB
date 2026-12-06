@@ -953,7 +953,7 @@ async function init(){
 let _tgBackBound=false;
 function bindTelegramWebApp(){
   tg=window.Telegram?.WebApp;
-  try{tg?.ready();tg?.expand();tg?.setHeaderColor('#000000');tg?.setBackgroundColor('#000000');if(tg?.BackButton&&!_tgBackBound){_tgBackBound=true;tg.BackButton.onClick(()=>{if(document.getElementById('tg-lag-prompt')?.open){lagPromptDismissedSession=true;closeLagPrompt();return}if(document.getElementById('dialog').open){dialogBack().catch(error=>toast(error.message));return}if(state.history.length){navDir='back';state.view=state.history.pop();render()}})}}catch{}
+  try{tg?.ready();tg?.expand();const _bg=document.documentElement.getAttribute('data-theme')==='winter'?'#040914':'#000000';tg?.setHeaderColor(_bg);tg?.setBackgroundColor(_bg);if(tg?.BackButton&&!_tgBackBound){_tgBackBound=true;tg.BackButton.onClick(()=>{if(document.getElementById('tg-lag-prompt')?.open){lagPromptDismissedSession=true;closeLagPrompt();return}if(document.getElementById('dialog').open){dialogBack().catch(error=>toast(error.message));return}if(state.history.length){navDir='back';state.view=state.history.pop();render()}})}}catch{}
   if(!auth&&!isDemoQuery){const recovered=extractTelegramInitData();if(recovered){auth=recovered;if(state.demo){state.demo=false;state.groups=[];state.group=null;state.data=null;state.walletHistory={};initBeta()}}}
 }
 bindTelegramWebApp();
