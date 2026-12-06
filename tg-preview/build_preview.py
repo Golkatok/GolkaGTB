@@ -907,7 +907,7 @@ function drawPanel(p){
 function makeDemo(id){
   const g=state.groups.find(g=>g.id===id)||state.groups[0];
   return {
-    version:'0.5.8',development:false,bot_username:FALLBACK_BOT,
+    version:'0.6.0',development:false,bot_username:FALLBACK_BOT,
     group:{...g,can_assign:true},etag:'demo',
     stats:{checked:248,removed:7,members:126},
     settings:{auto_admin_managers:false,ai_disabled:false,rp_adult:false,rp_adult_consent:true,rp_swear:false,rp_mild:true,rp_pretend:true,plain_commands:false,antimat:false,restore_admins:false,receive_broadcasts:true,delete_links:false,moderation_enabled:true,ai_moderation_enabled:true,spam_enabled:true,flood_enabled:true,delete_notifications:false,quick_delete:true,ai_chat_search:true,ai_images_enabled:true,mode:'delete',rules:'Запрещены угрозы, травля, мошенничество и реклама. Обычное общение разрешено.',ai_chat_prompt:'Помогай участникам группы. Отвечай кратко и дружелюбно.',ai_chat_source:'flash'},
