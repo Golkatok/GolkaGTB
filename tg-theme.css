@@ -2917,6 +2917,55 @@ html[data-theme="winter"] .mini-card {
   border-color: rgba(145, 208, 255, 0.14);
 }
 
+html[data-theme="winter"] #dialog,
+html[data-theme="winter"] #dialog[open],
+html[data-theme="winter"] #dialog.banner-editor-dialog,
+html[data-theme="winter"] #dialog.block-editor-dialog {
+  background:
+    radial-gradient(ellipse at 50% 108%, rgba(45, 130, 215, 0.24) 0%, transparent 62%),
+    linear-gradient(180deg, #050d1c 0%, #09182e 55%, #122d50 100%);
+  border-top: 1px solid rgba(145, 208, 255, 0.16);
+}
+
+html[data-theme="winter"] #dialog[open] .dialog-head {
+  background: rgba(6, 16, 31, 0.92);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom-color: rgba(145, 208, 255, 0.14);
+}
+
+html[data-theme="winter"] #dialog::backdrop {
+  background: rgba(2, 7, 16, 0.78);
+}
+
+html[data-theme="winter"] #tg-lag-prompt.tg-lag-dialog {
+  background: #0b192e;
+  border-color: rgba(145, 208, 255, 0.18);
+}
+
+html[data-theme="winter"] .tg-sheet-grabber::after {
+  background: rgba(165, 215, 255, 0.28);
+}
+
+html[data-theme="winter"] .tg-seg {
+  background: rgba(16, 34, 58, 0.85);
+  border: 1px solid rgba(145, 208, 255, 0.12);
+}
+
+html[data-theme="winter"] .tg-seg-thumb {
+  background: rgba(70, 181, 255, 0.22);
+}
+
+html[data-theme="winter"] .proof-stat {
+  background: rgba(13, 27, 47, 0.85);
+  border-color: rgba(145, 208, 255, 0.14);
+}
+
+html[data-theme="winter"] .ad-placement-box {
+  background: rgba(13, 27, 47, 0.65);
+  border-color: rgba(145, 208, 255, 0.2);
+}
+
 html[data-theme="winter"] .gtb-hero-card {
   background: linear-gradient(145deg, rgba(70, 181, 255, 0.22), rgba(147, 226, 255, 0.08));
   border-color: rgba(127, 209, 255, 0.4);

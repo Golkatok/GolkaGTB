@@ -288,9 +288,10 @@ function renderRewardsHtml(snap, focus = '') {
     : `Лимит достигнут · подождите ${durR(g.wait_sec || 0)}`;
 
   return `
-    <div class="rewards-tabs" role="tablist">
-      <button type="button" class="btn secondary is-active" data-action="open-rewards">🎁 Награды</button>
-      <button type="button" class="btn secondary" data-action="open-proofs">🏆 Выплаты и лидеры</button>
+    <div class="tg-seg" role="tablist" style="--seg-idx:0;--seg-count:2;margin-bottom:14px">
+      <span class="tg-seg-thumb" aria-hidden="true"></span>
+      <button type="button" role="tab" class="is-active" data-action="open-rewards" aria-pressed="true">Награды</button>
+      <button type="button" role="tab" data-action="open-proofs" aria-pressed="false">Выплаты и лидеры</button>
     </div>
     <div class="gtb-hero-card">
       <div class="gtb-hero-top">
@@ -400,9 +401,10 @@ function renderProofsHtml(proofs, filter = 'all') {
   const list = filter === 'my' ? (proofs?.my_history || []) : (proofs?.items || []);
   const leaders = proofs?.leaderboard || [];
   return `
-    <div class="rewards-tabs" role="tablist">
-      <button type="button" class="btn secondary" data-action="open-rewards">🎁 Награды</button>
-      <button type="button" class="btn secondary is-active" data-action="open-proofs">🏆 Выплаты и лидеры</button>
+    <div class="tg-seg" role="tablist" style="--seg-idx:1;--seg-count:2;margin-bottom:14px">
+      <span class="tg-seg-thumb" aria-hidden="true"></span>
+      <button type="button" role="tab" data-action="open-rewards" aria-pressed="false">Награды</button>
+      <button type="button" role="tab" class="is-active" data-action="open-proofs" aria-pressed="true">Выплаты и лидеры</button>
     </div>
 
     <div class="proof-summary-grid">
@@ -427,12 +429,11 @@ function renderProofsHtml(proofs, filter = 'all') {
       `).join('') : '<div style="padding:14px" class="caption">Лидеры появятся сразу после первых начислений.</div>'}
     </div>
 
-    <div class="tg-section-title" style="display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span>Подтверждения выплат</span>
-      <span style="display:flex;gap:6px">
-        <button type="button" class="tg-pill-sm btn" data-proof-filter="all" aria-pressed="${filter === 'all'}">Все</button>
-        <button type="button" class="tg-pill-sm btn" data-proof-filter="my" aria-pressed="${filter === 'my'}">Мои</button>
-      </span>
+    <div class="tg-section-title">Подтверждения выплат</div>
+    <div class="tg-seg" role="tablist" aria-label="Фильтр выплат" style="--seg-idx:${filter === 'my' ? 1 : 0};--seg-count:2;margin-bottom:10px">
+      <span class="tg-seg-thumb" aria-hidden="true"></span>
+      <button type="button" role="tab" class="${filter === 'all' ? 'is-active' : ''}" data-proof-filter="all" aria-pressed="${filter === 'all'}">Все выплаты</button>
+      <button type="button" role="tab" class="${filter === 'my' ? 'is-active' : ''}" data-proof-filter="my" aria-pressed="${filter === 'my'}">Мои</button>
     </div>
     <div class="card tg-group">
       ${list.length ? list.map(it => `
@@ -726,4 +727,7 @@ document.addEventListener('click', async e => {
     }
   }
 }, true);
+  if (document.documentElement.getAttribute('data-theme') === 'winter') {
+    ensureSnowLayer(true);
+  }
 })();

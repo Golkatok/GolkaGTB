@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#000000"><meta name="color-scheme" content="dark"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://telegram.org https://sad.adsgram.ai; style-src 'self' 'unsafe-inline' https:; img-src 'self' blob: data: https:; media-src 'self' blob: https:; frame-src 'self' https:; font-src 'self' data: https:; connect-src https:; base-uri 'none'; form-action 'none'">
-<meta name="golka-cache-version" content="ab8f849406dc908f">
+<meta name="golka-cache-version" content="c35f2cabf30651b5">
 <script>try{var _sp=new URLSearchParams(location.search),_d=_sp.get('design');var _m=String(location.hash||'').match(/(?:^|[#&])tgWebAppData=([^&]+)/)||String(location.search||'').match(/(?:^\?|&)tgWebAppData=([^&]+)/);if(_m&&_m[1]){try{sessionStorage.setItem('golka.tgInitData',decodeURIComponent(_m[1]))}catch(_){try{sessionStorage.setItem('golka.tgInitData',_m[1])}catch(__){}}}if(_d==='tg'){localStorage.setItem('golka.uiDesign','tg');var _u=new URL('index.html',location.href);_u.search=location.search;_u.hash=location.hash;location.replace(_u.href);}else if(_d==='legacy'){localStorage.setItem('golka.uiDesign','legacy');}if(localStorage.getItem('golka.powerSave')==='1')document.documentElement.classList.add('tg-power-save');if(localStorage.getItem('golka.theme')==='winter')document.documentElement.setAttribute('data-theme','winter');}catch(e){}</script>
 <script>
 /* Scoped media cache without Service Worker registration so /tg-preview/ never caches stale preview builds. */
@@ -126,10 +126,10 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(120px 
 
 html.tg-power-save *,html.tg-power-save *:before,html.tg-power-save *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 </style>
-<link rel="stylesheet" href="beta.css?v=ab8f849406dc908f">
-<link rel="stylesheet" href="banners.css?v=ab8f849406dc908f">
-<link rel="stylesheet" href="controls.css?v=ab8f849406dc908f">
-<link rel="stylesheet" href="sheets.css?v=ab8f849406dc908f">
+<link rel="stylesheet" href="beta.css?v=c35f2cabf30651b5">
+<link rel="stylesheet" href="banners.css?v=c35f2cabf30651b5">
+<link rel="stylesheet" href="controls.css?v=c35f2cabf30651b5">
+<link rel="stylesheet" href="sheets.css?v=c35f2cabf30651b5">
 </head>
 <body>
 <div id="app-boot" role="status" aria-live="polite"><div class="loader"></div><strong>Загружаем GolkaGTB</strong><span>Подготавливаем приложение и аватарки</span><button id="app-boot-skip" hidden>Пропустить загрузку</button></div>
@@ -225,7 +225,7 @@ async function request(path,options={}){
 }
 function status(){const g=state.data.group;return `<span class="overview-status ${g.enabled?'':'paused'}"><span class="statusdot"></span>${g.enabled?'Бот работает':'Бот приостановлен'}</span>`}
 function villagePreview(){if(aiHidden()||!vip())return '';const v=state.data.village;const percent=v?Math.max(0,Math.min(100,100*(v.xp-v.level_start)/Math.max(1,v.next_xp-v.level_start))):0;return `<section class="village-hero map-hero"><div class="village-cover" data-village-map>${v?.has_map?'<div class="map-placeholder">Загружаем карту…</div>':'<div class="map-placeholder">'+icon('village')+'<span>Карта посёлка ещё не создана</span></div>'}</div><div class="village-summary"><h2>Наш посёлок</h2><div class="village-level">${v?'Уровень <b>'+esc(v.level)+'</b>':'VIP'}</div>${v?`<div class="progress"><i style="width:${percent}%"></i></div><span class="caption">${money(v.xp)} / ${money(v.next_xp)} XP</span>`:'<p class="caption">Создайте свой посёлок вместе с участниками группы.</p>'}<div style="margin-top:14px">${btn(v?'Открыть →':'Создать →','navigate','village')}</div></div></section>`}
-function home(){const d=state.data,s=d.stats;const features=[['moderation','shield','Модерация','Защита, фильтры и правила'],['settings','settings','Настройки','Функции и уведомления'],['economy','wallet','Экономика','Магазин, работа, фермы'],['ai','ai','ИИ','Модели, промпт и лимиты'],['giveaways','gift','Розыгрыши','Призы и события группы'],['village','village','Посёлок','Карта, здания и развитие']].filter(f=>(!aiHidden()||!['ai','village'].includes(f[0]))&&(f[0]!=='village'||vip()));return `<div class="heading overview-heading"><h2>Обзор группы</h2>${status()}</div><div class="card"><div class="caption">За сегодня · UTC</div><div class="stats">${[['chat',s.checked,'Проверено'],['trash',s.removed,'Срабатываний'],['users',s.members??'—','Участников']].map(([i,n,l])=>`<div class="stat">${icon(i)}<div class="stat-number">${esc(n)}</div><div class="stat-label">${l}</div></div>`).join('')}</div></div>${bannerSlot()}<div class="card"><div class="row"><div class="row-body"><strong>🎬 Награды за рекламу · GTBucks</strong><small>Баланс: ${window.golkaRewards?.gtbucks??0} GTBucks · магазин и AI Free</small></div>${btn('Открыть','open-rewards')}</div><div class="row"><div class="row-body"><strong>🏆 Подтверждения выплат и лидеры</strong><small>Публичный список лидеров и чеки выдачи наград</small></div>${btn('Реестр','open-proofs')}</div></div><div class="feature-grid">${features.map(([view,i,t,sub])=>`<button class="feature-card" data-view="${view}"><span class="feature-icon">${icon(i)}</span><span class="feature-arrow">›</span><strong>${t}</strong><small>${sub}</small></button>`).join('')}${betaButtons()}</div>${villagePreview()}<div class="connected-label">${state.demo?'Демонстрационные данные':'Синхронизировано с ботом'} · Golka GTB ${esc(d.version)}${d.development?' · В разработке':''}</div>`}
+function home(){const d=state.data,s=d.stats;const features=[['moderation','shield','Модерация','Защита, фильтры и правила'],['settings','settings','Настройки','Функции и уведомления'],['economy','wallet','Экономика','Магазин, работа, фермы'],['ai','ai','ИИ','Модели, промпт и лимиты'],['giveaways','gift','Розыгрыши','Призы и события группы'],['village','village','Посёлок','Карта, здания и развитие']].filter(f=>(!aiHidden()||!['ai','village'].includes(f[0]))&&(f[0]!=='village'||vip()));return `<div class="heading overview-heading"><h2>Обзор группы</h2>${status()}</div><div class="card"><div class="caption">За сегодня · UTC</div><div class="stats">${[['chat',s.checked,'Проверено'],['trash',s.removed,'Срабатываний'],['users',s.members??'—','Участников']].map(([i,n,l])=>`<div class="stat">${icon(i)}<div class="stat-number">${esc(n)}</div><div class="stat-label">${l}</div></div>`).join('')}</div></div>${bannerSlot()}<div class="feature-grid">${features.map(([view,i,t,sub])=>`<button class="feature-card" data-view="${view}"><span class="feature-icon">${icon(i)}</span><span class="feature-arrow">›</span><strong>${t}</strong><small>${sub}</small></button>`).join('')}${betaButtons()}</div>${villagePreview()}<div class="connected-label">${state.demo?'Демонстрационные данные':'Синхронизировано с ботом'} · Golka GTB ${esc(d.version)}${d.development?' · В разработке':''}</div>`}
 function toggle(key,features=false){const on=features?state.data.features[key]:state.data.settings[key];const [title,sub]=features?[FEATURE_LABELS[key]||key,'Включить для участников группы']:LABELS[key];return `<div class="row"><div class="row-body"><strong>${esc(title)}</strong><small>${esc(sub)}</small></div><button class="switch" role="switch" aria-label="${esc(title)}" aria-checked="${!!on}" data-toggle="${esc(key)}" data-feature="${features?'1':'0'}" ${manager()?'':'disabled'}></button></div>`}
 function moderation(){const d=state.data;if(!manager())return heading('Модерация','shield')+empty('Изменять модерацию могут владелец доступа и назначенные управляющие.','shield');return heading('Модерация','shield')+(!aiHidden()&&!d.group.paid?'<div class="note warning">Бесплатный тариф: доступны встроенные проверки. ИИ-модерация и общая база знаний подключаются с полным доступом.</div>':'')+`<div class="card">${['moderation_enabled','ai_moderation_enabled','spam_enabled','flood_enabled','delete_links','antimat'].filter(k=>!aiHidden()||k!=='ai_moderation_enabled').map(k=>toggle(k)).join('')}</div>${aiHidden()?'':`<div class="card"><div class="row"><div class="row-body"><strong>Режим ИИ Модерации</strong><small>${{dry:'Тест: сообщения остаются в чате',delete:'Удаление нарушений',enforce:'Удаление и настроенные наказания'}[d.settings.mode]||'Не выбран'}</small></div>${btn('Изменить','mode')}</div><div class="row"><div class="row-body"><strong>Правила для ИИ</strong><small>По ним бот оценивает сообщения</small></div>${btn('Изменить','edit','rules')}</div></div>`}${btn('Категории и действия','bot','moderation','wide secondary')}`}
 function historyRows(items){return items.map(r=>`<div class="history-row"><span class="history-avatar">${icon(/Работа/.test(r.title)?'work':/ферм|Покупка/.test(r.title)?'wallet':'user')}</span><div><strong>${esc(r.title)}</strong><small>${fmtDate(r.created)}</small></div><span class="history-amount ${r.amount>0?'positive':''}">${r.amount>0?'+':r.amount<0?'−':''}${money(Math.abs(r.amount))} ${r.asset==='energy'?'⚡':'C₲'}</span></div>`).join('')}
@@ -318,9 +318,9 @@ function bindTelegramWebApp(){
 bindTelegramWebApp();
 document.getElementById('tg-sdk')?.addEventListener('load',bindTelegramWebApp);
 </script>
-<script src="flows.js?v=ab8f849406dc908f"></script>
-<script src="subscriptions.js?v=ab8f849406dc908f"></script>
-<script src="banners.js?v=ab8f849406dc908f"></script>
+<script src="flows.js?v=c35f2cabf30651b5"></script>
+<script src="subscriptions.js?v=c35f2cabf30651b5"></script>
+<script src="banners.js?v=c35f2cabf30651b5"></script>
 
 
 <script>
@@ -332,8 +332,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-ai-t
 document.addEventListener('submit',async e=>{if(e.target.id!=='ai-task-editor')return;e.preventDefault();const f=e.target,b=f.querySelector('[type=submit]');b.disabled=true;try{if(String(state.group)!==f.dataset.group)throw Error('Группа изменилась.');const d=new FormData(f);await aiTaskChange({action:'save',...(f.dataset.id?{id:Number(f.dataset.id)}:{}),name:d.get('name'),source:d.get('source'),interval:Number(d.get('interval'))*60,prompt:d.get('prompt'),search_query:d.get('search_query')});closeDialog();toast('Задача сохранена на паузе')}catch(error){if(error.code==='plan_required')showModelPlanUpgrade(error.requiredPlan);else document.getElementById('ai-task-error').textContent=error.message}finally{b.disabled=false}});
 </script>
 
-<script src="catalog.js?v=ab8f849406dc908f"></script>
-<script src="controls.js?v=ab8f849406dc908f"></script>
-<script src="rewards.js?v=ab8f849406dc908f"></script>
+<script src="catalog.js?v=c35f2cabf30651b5"></script>
+<script src="controls.js?v=c35f2cabf30651b5"></script>
+<script src="rewards.js?v=c35f2cabf30651b5"></script>
 </body>
 </html>
