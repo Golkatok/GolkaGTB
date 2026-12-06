@@ -509,7 +509,7 @@ function renderDmSettingsHtml(dm, focus = '') {
         <button type="button" class="switch" role="switch" aria-label="Принудительное согласие 18+" aria-checked="${!!gp.force_adult_consent}" data-dm-toggle="force_adult_consent" ${gp.active ? '' : 'disabled'}></button>
       </div>
       <div class="row">
-        <div class="row-body"><strong>Согласие на показ рекламы</strong><small>${dm.ad_consent ? 'Подтверждено в боте и приложении' : 'Требуется перед использованием бота в ЛС'}</small></div>
+        <div class="row-body"><strong>Согласие на показ рекламы</strong><small>${dm.ad_consent ? 'Подтверждено в боте и приложении' : 'Добровольно · не требуется для работы бота'}</small></div>
         ${dm.ad_consent ? '<span class="proof-verified">✓ Активно</span>' : '<button type="button" class="btn secondary" data-dm-action="ad_consent">Подтвердить</button>'}
       </div>
     </div>

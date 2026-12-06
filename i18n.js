@@ -813,6 +813,7 @@ const EXACT = {
   'Согласие на показ рекламы': 'Ad Consent',
   'Подтверждено в боте и приложении': 'Confirmed in bot and Mini App',
   'Требуется перед использованием бота в ЛС': 'Required before using the bot in DM',
+  'Добровольно · не требуется для работы бота': 'Optional · not required to use the bot',
   '✓ Активно': '✓ Active',
   'Интерфейс приложения': 'App Interface',
   'Язык бота и приложения': 'Bot & App Language',
