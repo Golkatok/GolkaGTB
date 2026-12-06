@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#000000"><meta name="color-scheme" content="dark"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://telegram.org https://sad.adsgram.ai; style-src 'self' 'unsafe-inline' https:; img-src 'self' blob: data: https:; media-src 'self' blob: https:; frame-src 'self' https:; font-src 'self' data: https:; connect-src https:; base-uri 'none'; form-action 'none'">
-<meta name="golka-cache-version" content="e2d1759084b8564f">
+<meta name="golka-cache-version" content="39102e7e77d9eb05">
 <script>try{var _sp=new URLSearchParams(location.search),_d=_sp.get('design');var _m=String(location.hash||'').match(/(?:^|[#&])tgWebAppData=([^&]+)/)||String(location.search||'').match(/(?:^\?|&)tgWebAppData=([^&]+)/);if(_m&&_m[1]){try{sessionStorage.setItem('golka.tgInitData',decodeURIComponent(_m[1]))}catch(_){try{sessionStorage.setItem('golka.tgInitData',_m[1])}catch(__){}}}if(_d==='tg'){localStorage.setItem('golka.uiDesign','tg');var _u=new URL('index.html',location.href);_u.search=location.search;_u.hash=location.hash;location.replace(_u.href);}else if(_d==='legacy'){localStorage.setItem('golka.uiDesign','legacy');}if(localStorage.getItem('golka.powerSave')==='1')document.documentElement.classList.add('tg-power-save');if(localStorage.getItem('golka.theme')==='winter')document.documentElement.setAttribute('data-theme','winter');}catch(e){}</script>
 <script>
 /* Scoped media cache without Service Worker registration so /tg-preview/ never caches stale preview builds. */
@@ -126,10 +126,10 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(120px 
 
 html.tg-power-save *,html.tg-power-save *:before,html.tg-power-save *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 </style>
-<link rel="stylesheet" href="beta.css?v=e2d1759084b8564f">
-<link rel="stylesheet" href="banners.css?v=e2d1759084b8564f">
-<link rel="stylesheet" href="controls.css?v=e2d1759084b8564f">
-<link rel="stylesheet" href="sheets.css?v=e2d1759084b8564f">
+<link rel="stylesheet" href="beta.css?v=39102e7e77d9eb05">
+<link rel="stylesheet" href="banners.css?v=39102e7e77d9eb05">
+<link rel="stylesheet" href="controls.css?v=39102e7e77d9eb05">
+<link rel="stylesheet" href="sheets.css?v=39102e7e77d9eb05">
 </head>
 <body>
 <div id="app-boot" role="status" aria-live="polite"><div class="loader"></div><strong>Загружаем GolkaGTB</strong><span>Подготавливаем приложение и аватарки</span><button id="app-boot-skip" hidden>Пропустить загрузку</button></div>
@@ -318,9 +318,9 @@ function bindTelegramWebApp(){
 bindTelegramWebApp();
 document.getElementById('tg-sdk')?.addEventListener('load',bindTelegramWebApp);
 </script>
-<script src="flows.js?v=e2d1759084b8564f"></script>
-<script src="subscriptions.js?v=e2d1759084b8564f"></script>
-<script src="banners.js?v=e2d1759084b8564f"></script>
+<script src="flows.js?v=39102e7e77d9eb05"></script>
+<script src="subscriptions.js?v=39102e7e77d9eb05"></script>
+<script src="banners.js?v=39102e7e77d9eb05"></script>
 
 
 <script>
@@ -332,8 +332,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-ai-t
 document.addEventListener('submit',async e=>{if(e.target.id!=='ai-task-editor')return;e.preventDefault();const f=e.target,b=f.querySelector('[type=submit]');b.disabled=true;try{if(String(state.group)!==f.dataset.group)throw Error('Группа изменилась.');const d=new FormData(f);await aiTaskChange({action:'save',...(f.dataset.id?{id:Number(f.dataset.id)}:{}),name:d.get('name'),source:d.get('source'),interval:Number(d.get('interval'))*60,prompt:d.get('prompt'),search_query:d.get('search_query')});closeDialog();toast('Задача сохранена на паузе')}catch(error){if(error.code==='plan_required')showModelPlanUpgrade(error.requiredPlan);else document.getElementById('ai-task-error').textContent=error.message}finally{b.disabled=false}});
 </script>
 
-<script src="catalog.js?v=e2d1759084b8564f"></script>
-<script src="controls.js?v=e2d1759084b8564f"></script>
-<script src="rewards.js?v=e2d1759084b8564f"></script>
+<script src="catalog.js?v=39102e7e77d9eb05"></script>
+<script src="controls.js?v=39102e7e77d9eb05"></script>
+<script src="rewards.js?v=39102e7e77d9eb05"></script>
 </body>
 </html>

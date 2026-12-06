@@ -7,13 +7,13 @@
 <meta name="color-scheme" content="dark">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://telegram.org https://sad.adsgram.ai; style-src 'self' 'unsafe-inline' https:; img-src 'self' blob: data: https:; media-src 'self' blob: https:; frame-src 'self' https:; font-src 'self' data: https:; connect-src https:; base-uri 'none'; form-action 'none'">
-<meta name="golka-cache-version" content="39102e7e77d9eb05">
+<meta name="golka-cache-version" content="70306f7d023e583c">
 <script>try{var _sp=new URLSearchParams(location.search),_d=_sp.get('design');var _m=String(location.hash||'').match(/(?:^|[#&])tgWebAppData=([^&]+)/)||String(location.search||'').match(/(?:^\?|&)tgWebAppData=([^&]+)/);if(_m&&_m[1]){try{sessionStorage.setItem('golka.tgInitData',decodeURIComponent(_m[1]))}catch(_){try{sessionStorage.setItem('golka.tgInitData',_m[1])}catch(__){}}}if(_d==='legacy'){localStorage.setItem('golka.uiDesign','legacy');var _u=new URL('legacy.html',location.href);_u.search=location.search;_u.hash=location.hash;location.replace(_u.href);}else if(_d==='tg'){localStorage.setItem('golka.uiDesign','tg');}else if(localStorage.getItem('golka.uiDesign')==='legacy'){var _u2=new URL('legacy.html',location.href);_u2.search=location.search;_u2.hash=location.hash;location.replace(_u2.href);}if(localStorage.getItem('golka.powerSave')==='1')document.documentElement.classList.add('tg-power-save');if(localStorage.getItem('golka.theme')==='winter')document.documentElement.setAttribute('data-theme','winter');}catch(e){}</script>
-<script src="local-cache.js?v=39102e7e77d9eb05"></script>
+<script src="local-cache.js?v=70306f7d023e583c"></script>
 <title>Golka GTB · Мини-приложение</title>
 <script src="https://telegram.org/js/telegram-web-app.js" async id="tg-sdk"></script>
 <script src="https://sad.adsgram.ai/js/sad.min.js" async></script>
-<link rel="stylesheet" href="tg-theme.css?v=39102e7e77d9eb05">
+<link rel="stylesheet" href="tg-theme.css?v=70306f7d023e583c">
 </head>
 <body>
 <div id="app-boot" role="status" aria-live="polite"><div class="loader"></div><strong>Загружаем GolkaGTB</strong><span>Подготавливаем интерфейс</span><button id="app-boot-skip" hidden>Пропустить загрузку</button></div>
@@ -735,7 +735,7 @@ function bindTelegramWebApp(){
 bindTelegramWebApp();
 document.getElementById('tg-sdk')?.addEventListener('load',bindTelegramWebApp);
 </script>
-<script src="flows.js?v=39102e7e77d9eb05"></script>
+<script src="flows.js?v=70306f7d023e583c"></script>
 <script>
 /* Telegram grouped-row styling for Automation (Scripts & Captcha) and demo-mode guard */
 function betaButtons(){
@@ -777,11 +777,11 @@ async function aiTaskChange(payload){state.data=await request('/groups/'+state.g
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-ai-task]');if(!b)return;try{const id=Number(b.dataset.id),j=(state.data.ai.tasks||[]).find(j=>j.id===id);if(b.dataset.aiTask==='new')return aiTaskEditor();if(b.dataset.aiTask==='edit')return aiTaskEditor(id);if(b.dataset.aiTask==='view'){sheet(esc(j.name),`<p class="caption">${esc(modelName(j.ai_source))} · ${esc(j.last_status)}</p><div class="text-content">${esc(j.prompt)}</div>${j.ai_source?`<button class="btn secondary wide" data-ai-task="edit" data-id="${id}">Редактировать</button>`:''}<button class="btn primary wide" data-ai-task="toggle" data-id="${id}">${j.enabled?'Остановить':'Включить'}</button>${j.enabled?`<button class="btn secondary wide" data-ai-task="run" data-id="${id}">Выполнить сейчас</button>`:''}<button class="btn secondary wide" data-ai-task="delete" data-id="${id}">Удалить</button>`);return}if(b.dataset.aiTask==='delete'&&!window.confirm('Удалить задачу?'))return;b.disabled=true;await aiTaskChange({action:b.dataset.aiTask,id});closeDialog();toast('Задача обновлена')}catch(error){toast(error.message)}finally{b.disabled=false}});
 document.addEventListener('submit',async e=>{if(e.target.id!=='ai-task-editor')return;e.preventDefault();const f=e.target,b=f.querySelector('[type=submit]');b.disabled=true;try{if(String(state.group)!==f.dataset.group)throw Error('Группа изменилась.');const d=new FormData(f);await aiTaskChange({action:'save',...(f.dataset.id?{id:Number(f.dataset.id)}:{}),name:d.get('name'),source:d.get('source'),interval:Number(d.get('interval'))*60,prompt:d.get('prompt'),search_query:d.get('search_query')});closeDialog();toast('Задача сохранена на паузе')}catch(error){if(error.code==='plan_required')showModelPlanUpgrade(error.requiredPlan);else document.getElementById('ai-task-error').textContent=error.message}finally{b.disabled=false}});
 </script>
-<script src="subscriptions.js?v=39102e7e77d9eb05"></script>
-<script src="banners.js?v=39102e7e77d9eb05"></script>
-<script src="catalog.js?v=39102e7e77d9eb05"></script>
-<script src="controls.js?v=39102e7e77d9eb05"></script>
-<script src="rewards.js?v=39102e7e77d9eb05"></script>
-<script src="tg-overrides.js?v=39102e7e77d9eb05"></script>
+<script src="subscriptions.js?v=70306f7d023e583c"></script>
+<script src="banners.js?v=70306f7d023e583c"></script>
+<script src="catalog.js?v=70306f7d023e583c"></script>
+<script src="controls.js?v=70306f7d023e583c"></script>
+<script src="rewards.js?v=70306f7d023e583c"></script>
+<script src="tg-overrides.js?v=70306f7d023e583c"></script>
 </body>
 </html>
