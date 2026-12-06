@@ -4,6 +4,8 @@
 
 window.golkaRewards = {
   snapshot: null,
+  proofs: null,
+  proofsFilter: 'all',
   theme: { active: 'default', unlocked: ['default'], winter_unlocked: false, winter_available: true, winter_price_gtbucks: 10 },
   gtbucks: 0,
   busy: false,
@@ -117,6 +119,54 @@ async function fetchRewardsSnapshot(promoToken = '') {
   if (snap?.gtbucks) window.golkaRewards.gtbucks = snap.gtbucks.balance;
   if (snap?.theme) window.applyGolkaTheme(snap.theme);
   return snap;
+}
+
+async function fetchRewardProofs() {
+  if (state.demo) {
+    const now = Date.now() / 1000;
+    const demo = {
+      summary: { total_payouts: 24, unique_users: 11, gtbucks_issued: 85, premium_issued: 3, themes_issued: 2, channel_url: '' },
+      items: [
+        { tx_id: 'GTB-104', recipient: '@gol… (ID •••3132)', is_me: true, title: 'Просмотр рекламы AdsGram', reward: '+1 GTBucks', source: 'AdsGram / GTBucks', created: now - 180 },
+        { tx_id: 'PREM-19', recipient: '@ale… (ID •••4821)', is_me: false, title: 'Выдан GTBPremium · 3 дня (за GTBucks)', reward: '3 дн. Premium', source: 'GTBPremium', created: now - 1600 },
+        { tx_id: 'THM-7', recipient: '@mar… (ID •••9014)', is_me: false, title: 'Открыта Зимняя тема (за GTBucks)', reward: '❄️ Навсегда', source: 'Магазин тем', created: now - 5400 },
+      ],
+      my_history: [
+        { tx_id: 'GTB-104', recipient: '@gol… (ID •••3132)', is_me: true, title: 'Просмотр рекламы AdsGram', reward: '+1 GTBucks', source: 'AdsGram / GTBucks', created: now - 180 },
+      ],
+      leaderboard: [
+        { rank: 1, recipient: '@ale… (ID •••4821)', is_me: false, gtbucks: 24, rewards_count: 9 },
+        { rank: 2, recipient: '@gol… (ID •••3132)', is_me: true, gtbucks: 15, rewards_count: 6 },
+      ],
+    };
+    window.golkaRewards.proofs = demo;
+    return demo;
+  }
+  const res = await request('/rewards/proofs');
+  window.golkaRewards.proofs = res;
+  return res;
+}
+
+function fmtProofDate(ts) {
+  try {
+    return new Date(Number(ts || 0) * 1000).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  } catch {
+    return '';
+  }
+}
+
+function renderAdPlacementsCard() {
+  return `
+    <div class="ad-placement-box">
+      <strong>Места показа рекламы (AdsGram Rewarded · #63941)</strong>
+      <small>
+        1) Главный экран и окно «GTBucks и награды» — кнопка <b>«🎬 Смотреть рекламу · +1 GTBucks»</b>;<br>
+        2) Раздел <b>GolkaAI Free</b> — кнопки сброса лимита и пополнения +10%;<br>
+        3) Экран активации <b>GTBPremium от друга</b> (?startapp=prem_ad_…) — 3 просмотра.<br>
+        Реклама запускается только по нажатию кнопки пользователем.
+      </small>
+    </div>
+  `;
 }
 
 async function waitForAdsgram(timeoutMs = 3500) {
@@ -238,9 +288,13 @@ function renderRewardsHtml(snap, focus = '') {
     : `Лимит достигнут · подождите ${durR(g.wait_sec || 0)}`;
 
   return `
+    <div class="rewards-tabs" role="tablist">
+      <button type="button" class="btn secondary is-active" data-action="open-rewards">🎁 Награды</button>
+      <button type="button" class="btn secondary" data-action="open-proofs">🏆 Выплаты и лидеры</button>
+    </div>
     <div class="gtb-hero-card">
       <div class="gtb-hero-top">
-        <span class="gtb-pill">GTBucks</span>
+        <span class="gtb-pill">GTBucks · Блок 63941</span>
         <span class="caption">${escR(capsLine)}</span>
       </div>
       <div class="gtb-balance">${escR(g.balance ?? 0)} <span>GTBucks</span></div>
@@ -248,6 +302,8 @@ function renderRewardsHtml(snap, focus = '') {
         🎬 Смотреть рекламу · +1 GTBucks
       </button>
     </div>
+
+    ${renderAdPlacementsCard()}
 
     <div class="tg-section-title">Магазин за GTBucks</div>
     <div class="card tg-group">
@@ -339,6 +395,127 @@ function renderPromoAdsHtml(snap, token) {
   `;
 }
 
+function renderProofsHtml(proofs, filter = 'all') {
+  const s = proofs?.summary || {};
+  const list = filter === 'my' ? (proofs?.my_history || []) : (proofs?.items || []);
+  const leaders = proofs?.leaderboard || [];
+  return `
+    <div class="rewards-tabs" role="tablist">
+      <button type="button" class="btn secondary" data-action="open-rewards">🎁 Награды</button>
+      <button type="button" class="btn secondary is-active" data-action="open-proofs">🏆 Выплаты и лидеры</button>
+    </div>
+
+    <div class="proof-summary-grid">
+      <div class="proof-stat"><strong>${escR(s.total_payouts ?? 0)}</strong><small>Выдано наград</small></div>
+      <div class="proof-stat"><strong>${escR(s.unique_users ?? 0)}</strong><small>Получателей</small></div>
+      <div class="proof-stat"><strong>${escR(s.gtbucks_issued ?? 0)}</strong><small>GTBucks</small></div>
+    </div>
+
+    ${s.channel_url ? `<div style="margin-bottom:12px"><button type="button" class="btn secondary wide" data-action="panel-url" data-arg="${escR(s.channel_url)}">📢 Открыть публичный канал выплат</button></div>` : ''}
+
+    <div class="tg-section-title">Публичный список лидеров</div>
+    <div class="card tg-group">
+      ${leaders.length ? leaders.map(l => `
+        <div class="row">
+          <span class="leader-rank">${l.rank <= 3 ? ['🥇', '🥈', '🥉'][l.rank - 1] : '#' + escR(l.rank)}</span>
+          <div class="row-body">
+            <strong>${escR(l.recipient)}${l.is_me ? ' · Вы' : ''}</strong>
+            <small>Получено наград: ${escR(l.rewards_count)}</small>
+          </div>
+          <span class="gtb-pill">${escR(l.gtbucks)} GTB</span>
+        </div>
+      `).join('') : '<div style="padding:14px" class="caption">Лидеры появятся сразу после первых начислений.</div>'}
+    </div>
+
+    <div class="tg-section-title" style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+      <span>Подтверждения выплат</span>
+      <span style="display:flex;gap:6px">
+        <button type="button" class="tg-pill-sm btn" data-proof-filter="all" aria-pressed="${filter === 'all'}">Все</button>
+        <button type="button" class="tg-pill-sm btn" data-proof-filter="my" aria-pressed="${filter === 'my'}">Мои</button>
+      </span>
+    </div>
+    <div class="card tg-group">
+      ${list.length ? list.map(it => `
+        <div class="row proof-row">
+          <div class="row-body">
+            <strong>${escR(it.title)}</strong>
+            <small>${escR(it.recipient)} · <span class="proof-tx">#${escR(it.tx_id)}</span> · ${escR(fmtProofDate(it.created))}</small>
+          </div>
+          <div style="text-align:right;flex-shrink:0">
+            <div><strong style="font-size:13px">${escR(it.reward)}</strong></div>
+            <span class="proof-verified">✓ Подтверждено</span>
+          </div>
+        </div>
+      `).join('') : '<div style="padding:14px" class="caption">Операций по этому фильтру пока нет.</div>'}
+    </div>
+
+    ${renderAdPlacementsCard()}
+  `;
+}
+
+window.renderLandingRewardsHub = function renderLandingRewardsHub() {
+  const snap = window.golkaRewards.snapshot;
+  const proofs = window.golkaRewards.proofs;
+  const g = snap?.gtbucks || { balance: window.golkaRewards.gtbucks || 0, day_used: 0, day_max: 5, hour_used: 0, hour_max: 2, can_watch: true };
+  const s = proofs?.summary || snap?.proofs_summary || { total_payouts: 0, unique_users: 0, gtbucks_issued: 0 };
+  const recent = (proofs?.items || []).slice(0, 3);
+  return `
+    <div class="gtb-hero-card">
+      <div class="gtb-hero-top">
+        <span class="gtb-pill">🎬 AdsGram Rewarded · #63941</span>
+        <span class="caption">${escR(g.day_used || 0)}/${escR(g.day_max || 5)} сегодня</span>
+      </div>
+      <div class="gtb-balance">${escR(g.balance ?? 0)} <span>GTBucks</span></div>
+      <p class="caption" style="margin:0 0 10px">Смотрите короткую рекламу AdsGram и получайте GTBucks, GTBPremium на 3 дня, Зимнюю тему или сброс лимита GolkaAI Free.</p>
+      <button type="button" class="btn primary wide" data-reward-watch="gtbucks" ${g.can_watch === false ? 'disabled' : ''}>
+        🎬 Смотреть рекламу · +1 GTBucks
+      </button>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
+        <button type="button" class="btn secondary" data-action="open-rewards">🎁 Магазин и AI Free</button>
+        <button type="button" class="btn secondary" data-action="open-proofs">🏆 Выплаты (${escR(s.total_payouts ?? 0)})</button>
+      </div>
+    </div>
+    <div class="tg-section-title">Подтверждения выплат и лидеры</div>
+    <div class="card tg-group">
+      ${recent.length ? recent.map(it => `
+        <div class="row proof-row">
+          <div class="row-body">
+            <strong>${escR(it.title)}</strong>
+            <small>${escR(it.recipient)} · <span class="proof-tx">#${escR(it.tx_id)}</span></small>
+          </div>
+          <span class="proof-verified">${escR(it.reward)} ✓</span>
+        </div>
+      `).join('') : `<div style="padding:14px" class="caption">Подтверждённых выплат: ${escR(s.total_payouts ?? 0)} · Участников: ${escR(s.unique_users ?? 0)}</div>`}
+      <button type="button" class="row" data-action="open-proofs">
+        <span class="row-body"><strong style="color:var(--tg-blue-text)">Открыть все подтверждения и топ лидеров ›</strong></span>
+      </button>
+    </div>
+  `;
+};
+
+window.hydrateLandingRewardsHub = async function hydrateLandingRewardsHub() {
+  const host = document.getElementById('golka-landing-hub');
+  if (!host) return;
+  try {
+    await Promise.all([fetchRewardsSnapshot(), fetchRewardProofs()]);
+    if (host.isConnected) host.innerHTML = window.renderLandingRewardsHub();
+  } catch {}
+};
+
+window.openProofsSheet = async function openProofsSheet(filter = null) {
+  if (window.golkaRewards.promoTimer) { clearInterval(window.golkaRewards.promoTimer); window.golkaRewards.promoTimer = null; }
+  if (filter) window.golkaRewards.proofsFilter = filter;
+  sheet('Выплаты и лидеры', '<div class="loading"><div class="loader"></div></div>');
+  try {
+    const proofs = await fetchRewardProofs();
+    if (document.getElementById('dialog')?.open) {
+      document.getElementById('dialog-body').innerHTML = renderProofsHtml(proofs, window.golkaRewards.proofsFilter);
+    }
+  } catch (e) {
+    document.getElementById('dialog-body').innerHTML = empty(e.message, 'gift');
+  }
+};
+
 window.openRewardsSheet = async function openRewardsSheet(focus = '') {
   if (window.golkaRewards.promoTimer) { clearInterval(window.golkaRewards.promoTimer); window.golkaRewards.promoTimer = null; }
   const epoch = typeof sheetEpoch !== 'undefined' ? sheetEpoch + 1 : 0;
@@ -394,6 +571,10 @@ window.handleRewardsStartParam = function handleRewardsStartParam(start) {
     setTimeout(() => window.openRewardsSheet('gtbucks'), 60);
     return true;
   }
+  if (s === 'proofs' || s === 'payouts') {
+    setTimeout(() => window.openProofsSheet(), 60);
+    return true;
+  }
   if (s === 'free_ad') {
     setTimeout(() => window.openRewardsSheet('free_ai'), 60);
     return true;
@@ -411,6 +592,24 @@ document.addEventListener('click', async e => {
   if (openBtn) {
     e.stopImmediatePropagation();
     window.openRewardsSheet(openBtn.dataset.arg || '');
+    return;
+  }
+
+  const proofsBtn = e.target.closest('[data-action="open-proofs"]');
+  if (proofsBtn) {
+    e.stopImmediatePropagation();
+    window.openProofsSheet();
+    return;
+  }
+
+  const pfBtn = e.target.closest('[data-proof-filter]');
+  if (pfBtn) {
+    e.stopImmediatePropagation();
+    const f = pfBtn.dataset.proofFilter || 'all';
+    window.golkaRewards.proofsFilter = f;
+    if (window.golkaRewards.proofs && document.getElementById('dialog')?.open) {
+      document.getElementById('dialog-body').innerHTML = renderProofsHtml(window.golkaRewards.proofs, f);
+    }
     return;
   }
 
@@ -464,6 +663,7 @@ document.addEventListener('click', async e => {
         if (document.getElementById('dialog')?.open) {
           document.getElementById('dialog-body').innerHTML = renderRewardsHtml(snap, purpose.startsWith('free_') ? 'free_ai' : '');
         }
+        window.hydrateLandingRewardsHub?.();
       }
     } finally {
       if (watchBtn.isConnected) {

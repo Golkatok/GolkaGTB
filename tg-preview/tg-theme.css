@@ -2969,3 +2969,85 @@ html[data-theme="winter"] .gtb-hero-card {
 html.tg-power-save .winter-snow {
   display: none !important;
 }
+
+.rewards-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.rewards-tabs .btn.is-active {
+  background: var(--tg-blue-soft);
+  border-color: var(--tg-blue);
+  color: var(--tg-blue-text);
+}
+
+.proof-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.proof-stat {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 10px 8px;
+  text-align: center;
+}
+
+.proof-stat strong {
+  display: block;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.proof-stat small {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.leader-rank {
+  min-width: 28px;
+  text-align: center;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.proof-tx {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  color: var(--tg-blue-text);
+}
+
+.proof-verified {
+  display: inline-block;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--green);
+}
+
+.ad-placement-box {
+  background: var(--card);
+  border: 1px dashed var(--line-strong);
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+}
+
+.ad-placement-box strong {
+  display: block;
+  font-size: 13px;
+  margin-bottom: 4px;
+}
+
+.ad-placement-box small {
+  display: block;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}

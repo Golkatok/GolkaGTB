@@ -7,13 +7,13 @@
 <meta name="color-scheme" content="dark">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://telegram.org https://sad.adsgram.ai; style-src 'self' 'unsafe-inline' https:; img-src 'self' blob: data: https:; media-src 'self' blob: https:; frame-src 'self' https:; font-src 'self' data: https:; connect-src https:; base-uri 'none'; form-action 'none'">
-<meta name="golka-cache-version" content="f081777ae08d8a1c">
+<meta name="golka-cache-version" content="ab8f849406dc908f">
 <script>try{var _sp=new URLSearchParams(location.search),_d=_sp.get('design');var _m=String(location.hash||'').match(/(?:^|[#&])tgWebAppData=([^&]+)/)||String(location.search||'').match(/(?:^\?|&)tgWebAppData=([^&]+)/);if(_m&&_m[1]){try{sessionStorage.setItem('golka.tgInitData',decodeURIComponent(_m[1]))}catch(_){try{sessionStorage.setItem('golka.tgInitData',_m[1])}catch(__){}}}if(_d==='legacy'){localStorage.setItem('golka.uiDesign','legacy');var _u=new URL('legacy.html',location.href);_u.search=location.search;_u.hash=location.hash;location.replace(_u.href);}else if(_d==='tg'){localStorage.setItem('golka.uiDesign','tg');}else if(localStorage.getItem('golka.uiDesign')==='legacy'){var _u2=new URL('legacy.html',location.href);_u2.search=location.search;_u2.hash=location.hash;location.replace(_u2.href);}if(localStorage.getItem('golka.powerSave')==='1')document.documentElement.classList.add('tg-power-save');if(localStorage.getItem('golka.theme')==='winter')document.documentElement.setAttribute('data-theme','winter');}catch(e){}</script>
-<script src="local-cache.js?v=f081777ae08d8a1c"></script>
+<script src="local-cache.js?v=ab8f849406dc908f"></script>
 <title>Golka GTB · Мини-приложение</title>
 <script src="https://telegram.org/js/telegram-web-app.js" async id="tg-sdk"></script>
 <script src="https://sad.adsgram.ai/js/sad.min.js" async></script>
-<link rel="stylesheet" href="tg-theme.css?v=f081777ae08d8a1c">
+<link rel="stylesheet" href="tg-theme.css?v=ab8f849406dc908f">
 </head>
 <body>
 <div id="app-boot" role="status" aria-live="polite"><div class="loader"></div><strong>Загружаем GolkaGTB</strong><span>Подготавливаем интерфейс</span><button id="app-boot-skip" hidden>Пропустить загрузку</button></div>
@@ -171,7 +171,8 @@ function home(){
     ['village','village','teal','Посёлок','Карта, здания и развитие']
   ].filter(f=>(!aiHidden()||!['ai','village'].includes(f[0]))&&(f[0]!=='village'||vip()));
   const autoHtml=manager()?`<div class="tg-section-title">Автоматизация</div><div class="card tg-group has-badges">${typeof betaButtons==='function'?betaButtons():''}</div>`:'';
-  return `<div class="heading overview-heading"><h2>Обзор группы</h2>${status()}</div><div class="card stats-card"><div class="stats-head"><span>Активность за сегодня</span><span>UTC</span></div><div class="stats">${[['chat',s.checked,'Проверено'],['trash',s.removed,'Удалено'],['users',s.members??'—','Участников']].map(([i,n,l])=>`<div class="stat">${icon(i)}<div class="stat-number">${esc(n)}</div><div class="stat-label">${l}</div></div>`).join('')}</div></div>${bannerSlot()}<div class="tg-section-title">Разделы группы</div><div class="card tg-group has-badges">${features.map(([view,icn,col,t,sub])=>`<button class="row" data-view="${view}">${badge(icn,col)}<span class="row-body"><strong>${t}</strong><small>${sub}</small></span>${chev()}</button>`).join('')}</div>${autoHtml}${villagePreview()}<div class="connected-label">${state.demo?'Демонстрационные данные':'Синхронизировано с ботом'} · Golka GTB ${esc(d.version)}${d.development?' · Бета':''}${(state.demo&&!isDemoQuery)?`<br><span class="caption">Нет данных Telegram · SDK:${window.Telegram?.WebApp?'да':'нет'} · hash:${(location.hash||'').includes('tgWebAppData')?'да':'нет'}</span>`:''}</div>`;
+  const rewardsHomeHtml=`<div class="tg-section-title">Награды и выплаты</div><div class="card tg-group has-badges"><button class="row" data-action="open-rewards">${badge('gift','blue')}<span class="row-body"><strong>🎬 Смотреть рекламу · GTBucks</strong><small>Баланс: ${esc(window.golkaRewards?.gtbucks??0)} GTB · 3д Premium, Зимняя тема, AI Free</small></span>${chev()}</button><button class="row" data-action="open-proofs">${badge('chart','green')}<span class="row-body"><strong>🏆 Подтверждения выплат и лидеры</strong><small>Публичный реестр начислений и топ участников</small></span>${chev()}</button></div>`;
+  return `<div class="heading overview-heading"><h2>Обзор группы</h2>${status()}</div><div class="card stats-card"><div class="stats-head"><span>Активность за сегодня</span><span>UTC</span></div><div class="stats">${[['chat',s.checked,'Проверено'],['trash',s.removed,'Удалено'],['users',s.members??'—','Участников']].map(([i,n,l])=>`<div class="stat">${icon(i)}<div class="stat-number">${esc(n)}</div><div class="stat-label">${l}</div></div>`).join('')}</div></div>${bannerSlot()}${rewardsHomeHtml}<div class="tg-section-title">Разделы группы</div><div class="card tg-group has-badges">${features.map(([view,icn,col,t,sub])=>`<button class="row" data-view="${view}">${badge(icn,col)}<span class="row-body"><strong>${t}</strong><small>${sub}</small></span>${chev()}</button>`).join('')}</div>${autoHtml}${villagePreview()}<div class="connected-label">${state.demo?'Демонстрационные данные':'Синхронизировано с ботом'} · Golka GTB ${esc(d.version)}${d.development?' · Бета':''}${(state.demo&&!isDemoQuery)?`<br><span class="caption">Нет данных Telegram · SDK:${window.Telegram?.WebApp?'да':'нет'} · hash:${(location.hash||'').includes('tgWebAppData')?'да':'нет'}</span>`:''}</div>`;
 }
 
 function toggle(key,features=false){
@@ -342,7 +343,7 @@ function socialProfileCard(p){
 
 function profile(){
   const u=state.user,gp=state.data.gtb_premium||state.gtb_premium,gpDesc=gp?.active?`Активна до ${fmtDate(gp.ends)}${gp.is_friend_promo?' · Промо (реклама ×3 реже)':' · Без рекламы'}`:'5 ⚡ или 25 ⭐ / мес · Промо от друга';
-  return `<div class="tg-profile-hero"><div class="profile-avatar" data-avatar="/me/avatar" data-fallback="${esc(Array.from(u.first_name||'G')[0])}">${esc(Array.from(u.first_name||'G')[0])}</div><h2>${esc([u.first_name,u.last_name].filter(Boolean).join(' '))}</h2><div class="tg-profile-handle">${u.username?'@'+esc(u.username):'Аккаунт Telegram'}</div>${gp?.active?'<span class="gtbp-badge">✦ GTBPremium</span>':''}</div>${socialProfileCard(state.data.social_profile)}<div class="tg-section-title">Награды и подписка</div><div class="card tg-group has-badges"><button class="row" data-action="open-rewards">${badge('gift','blue')}<span class="row-body"><strong>GTBucks и награды</strong><small>Баланс: ${esc(window.golkaRewards?.gtbucks??0)} GTBucks · темы, AI Free</small></span>${chev()}</button><button class="row" data-action="open-gtb-premium">${badge('sparkle','purple')}<span class="row-body"><strong>💎 GTBPremium</strong><small>${esc(gpDesc)}</small></span>${chev()}</button></div><div class="tg-section-title">Группа и аккаунт</div><div class="card tg-group has-badges"><div class="row">${badge('shield','blue')}<div class="row-body"><strong>Ваша роль в группе</strong><small>${esc(role(state.data.group.role))}</small></div></div><button class="row" data-action="bot" data-arg="access">${badge('sparkle','orange')}<span class="row-body"><strong>Тариф группы</strong><small>${esc(tier(state.data.group))}</small></span><span class="tg-pill-sm btn">Тариф</span></button><button class="row" data-action="releases">${badge('ai','purple')}<span class="row-body"><strong>О боте и изменения</strong><small>Golka GTB ${esc(state.data.version)}</small></span>${chev()}</button><button class="row" data-action="rules">${badge('book','green')}<span class="row-body"><strong>Правила группы</strong><small>Информация для участников</small></span>${chev()}</button></div><div class="tg-section-title">Полезное</div><div class="card tg-group has-badges"><button class="row" data-action="guide-index">${badge('book','sky')}<span class="row-body"><strong>Руководство по боту</strong><small>Команды и подробная справка</small></span>${chev()}</button><button class="row" data-banner-action="catalog">${badge('megafone','pink')}<span class="row-body"><strong>Баннеры и размещение</strong><small>Реклама внутри мини-приложения</small></span>${chev()}</button><button class="row" data-action="bot" data-arg="ads">${badge('chart','teal')}<span class="row-body"><strong>Рекламный кабинет</strong><small>Статистика и кампании</small></span>${chev()}</button></div><div class="connected-label">Сделано для ваших сообществ ❤️</div>`;
+  return `<div class="tg-profile-hero"><div class="profile-avatar" data-avatar="/me/avatar" data-fallback="${esc(Array.from(u.first_name||'G')[0])}">${esc(Array.from(u.first_name||'G')[0])}</div><h2>${esc([u.first_name,u.last_name].filter(Boolean).join(' '))}</h2><div class="tg-profile-handle">${u.username?'@'+esc(u.username):'Аккаунт Telegram'}</div>${gp?.active?'<span class="gtbp-badge">✦ GTBPremium</span>':''}</div>${socialProfileCard(state.data.social_profile)}<div class="tg-section-title">Награды и подписка</div><div class="card tg-group has-badges"><button class="row" data-action="open-rewards">${badge('gift','blue')}<span class="row-body"><strong>GTBucks и награды</strong><small>Баланс: ${esc(window.golkaRewards?.gtbucks??0)} GTBucks · темы, AI Free</small></span>${chev()}</button><button class="row" data-action="open-proofs">${badge('chart','green')}<span class="row-body"><strong>🏆 Выплаты и лидеры</strong><small>Подтверждения выдачи наград и рейтинг</small></span>${chev()}</button><button class="row" data-action="open-gtb-premium">${badge('sparkle','purple')}<span class="row-body"><strong>💎 GTBPremium</strong><small>${esc(gpDesc)}</small></span>${chev()}</button></div><div class="tg-section-title">Группа и аккаунт</div><div class="card tg-group has-badges"><div class="row">${badge('shield','blue')}<div class="row-body"><strong>Ваша роль в группе</strong><small>${esc(role(state.data.group.role))}</small></div></div><button class="row" data-action="bot" data-arg="access">${badge('sparkle','orange')}<span class="row-body"><strong>Тариф группы</strong><small>${esc(tier(state.data.group))}</small></span><span class="tg-pill-sm btn">Тариф</span></button><button class="row" data-action="releases">${badge('ai','purple')}<span class="row-body"><strong>О боте и изменения</strong><small>Golka GTB ${esc(state.data.version)}</small></span>${chev()}</button><button class="row" data-action="rules">${badge('book','green')}<span class="row-body"><strong>Правила группы</strong><small>Информация для участников</small></span>${chev()}</button></div><div class="tg-section-title">Полезное</div><div class="card tg-group has-badges"><button class="row" data-action="guide-index">${badge('book','sky')}<span class="row-body"><strong>Руководство по боту</strong><small>Команды и подробная справка</small></span>${chev()}</button><button class="row" data-banner-action="catalog">${badge('megafone','pink')}<span class="row-body"><strong>Баннеры и размещение</strong><small>Реклама внутри мини-приложения</small></span>${chev()}</button><button class="row" data-action="bot" data-arg="ads">${badge('chart','teal')}<span class="row-body"><strong>Рекламный кабинет</strong><small>Статистика и кампании</small></span>${chev()}</button></div><div class="connected-label">Сделано для ваших сообществ ❤️</div>`;
 }
 
 let navDir='fade';
@@ -715,7 +716,8 @@ async function init(){
     }
     const start=tg?.initDataUnsafe?.start_param||_tgParam(auth,'start_param')||new URLSearchParams(location.search).get('tgWebAppStartParam')||'';
     if(!state.groups.length){
-      main.innerHTML=empty('Пока нет доступных групп. Подключите группу в боте или попросите владельца назначить вас управляющим.','users')+btn('Подключить первую группу','connect-bot','manage','wide primary')+'<div style="height:10px"></div>'+btn('🎁 GTBucks и награды','open-rewards','','wide secondary');
+      main.innerHTML=`<div id="golka-landing-hub">${window.renderLandingRewardsHub?window.renderLandingRewardsHub():''}</div>`+empty('Пока нет доступных групп. Подключите группу в боте или попросите владельца назначить вас управляющим.','users')+btn('Подключить первую группу','connect-bot','manage','wide primary');
+      window.hydrateLandingRewardsHub?.();
       window.handleRewardsStartParam?.(start);
       return;
     }
@@ -734,7 +736,7 @@ function bindTelegramWebApp(){
 bindTelegramWebApp();
 document.getElementById('tg-sdk')?.addEventListener('load',bindTelegramWebApp);
 </script>
-<script src="flows.js?v=f081777ae08d8a1c"></script>
+<script src="flows.js?v=ab8f849406dc908f"></script>
 <script>
 /* Telegram grouped-row styling for Automation (Scripts & Captcha) and demo-mode guard */
 function betaButtons(){
@@ -758,7 +760,7 @@ async function betaScripts(){
 async function initBeta(){
   if(!state.demo){
     const start=tg?.initDataUnsafe?.start_param||_tgParam(auth,'start_param')||new URLSearchParams(location.search).get('tgWebAppStartParam')||'';
-    if(/^(?:rewards|gtbucks|free_ad|prem_ad_[A-Za-z0-9_-]{6,64})$/.test(String(start).trim())){return init();}
+    if(/^(?:rewards|gtbucks|free_ad|proofs|payouts|prem_ad_[A-Za-z0-9_-]{6,64})$/.test(String(start).trim())){return init();}
     const match=String(start).match(/^cp_([0-9]{1,16})$/);
     if(match){if(!auth){showError('Откройте капчу через Telegram.');return}return openCaptcha('-'+match[1])}
     if(auth){try{const pending=await request('/captcha',{timeoutMs:4500});if(pending.length)return openCaptcha(pending[0].chat)}catch{}}
@@ -776,11 +778,11 @@ async function aiTaskChange(payload){state.data=await request('/groups/'+state.g
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-ai-task]');if(!b)return;try{const id=Number(b.dataset.id),j=(state.data.ai.tasks||[]).find(j=>j.id===id);if(b.dataset.aiTask==='new')return aiTaskEditor();if(b.dataset.aiTask==='edit')return aiTaskEditor(id);if(b.dataset.aiTask==='view'){sheet(esc(j.name),`<p class="caption">${esc(modelName(j.ai_source))} · ${esc(j.last_status)}</p><div class="text-content">${esc(j.prompt)}</div>${j.ai_source?`<button class="btn secondary wide" data-ai-task="edit" data-id="${id}">Редактировать</button>`:''}<button class="btn primary wide" data-ai-task="toggle" data-id="${id}">${j.enabled?'Остановить':'Включить'}</button>${j.enabled?`<button class="btn secondary wide" data-ai-task="run" data-id="${id}">Выполнить сейчас</button>`:''}<button class="btn secondary wide" data-ai-task="delete" data-id="${id}">Удалить</button>`);return}if(b.dataset.aiTask==='delete'&&!window.confirm('Удалить задачу?'))return;b.disabled=true;await aiTaskChange({action:b.dataset.aiTask,id});closeDialog();toast('Задача обновлена')}catch(error){toast(error.message)}finally{b.disabled=false}});
 document.addEventListener('submit',async e=>{if(e.target.id!=='ai-task-editor')return;e.preventDefault();const f=e.target,b=f.querySelector('[type=submit]');b.disabled=true;try{if(String(state.group)!==f.dataset.group)throw Error('Группа изменилась.');const d=new FormData(f);await aiTaskChange({action:'save',...(f.dataset.id?{id:Number(f.dataset.id)}:{}),name:d.get('name'),source:d.get('source'),interval:Number(d.get('interval'))*60,prompt:d.get('prompt'),search_query:d.get('search_query')});closeDialog();toast('Задача сохранена на паузе')}catch(error){if(error.code==='plan_required')showModelPlanUpgrade(error.requiredPlan);else document.getElementById('ai-task-error').textContent=error.message}finally{b.disabled=false}});
 </script>
-<script src="subscriptions.js?v=f081777ae08d8a1c"></script>
-<script src="banners.js?v=f081777ae08d8a1c"></script>
-<script src="catalog.js?v=f081777ae08d8a1c"></script>
-<script src="controls.js?v=f081777ae08d8a1c"></script>
-<script src="rewards.js?v=f081777ae08d8a1c"></script>
-<script src="tg-overrides.js?v=f081777ae08d8a1c"></script>
+<script src="subscriptions.js?v=ab8f849406dc908f"></script>
+<script src="banners.js?v=ab8f849406dc908f"></script>
+<script src="catalog.js?v=ab8f849406dc908f"></script>
+<script src="controls.js?v=ab8f849406dc908f"></script>
+<script src="rewards.js?v=ab8f849406dc908f"></script>
+<script src="tg-overrides.js?v=ab8f849406dc908f"></script>
 </body>
 </html>
