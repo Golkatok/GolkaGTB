@@ -85,7 +85,7 @@ async function betaScripts(){
 async function initBeta(){
   if(!state.demo){
     const start=tg?.initDataUnsafe?.start_param||_tgParam(auth,'start_param')||new URLSearchParams(location.search).get('tgWebAppStartParam')||'';
-    if(/^(?:rewards|gtbucks|free_ad|proofs|payouts|prem_ad_[A-Za-z0-9_-]{6,64})$/.test(String(start).trim())){return init();}
+    if(/^(?:rewards|gtbucks|free_ad|dm_settings|themes|proofs|payouts|prem_ad_[A-Za-z0-9_-]{6,64})$/.test(String(start).trim())){return init();}
     const match=String(start).match(/^cp_([0-9]{1,16})$/);
     if(match){if(!auth){showError('Откройте капчу через Telegram.');return}return openCaptcha('-'+match[1])}
     if(auth){try{const pending=await request('/captcha',{timeoutMs:4500});if(pending.length)return openCaptcha(pending[0].chat)}catch{}}
@@ -558,6 +558,7 @@ document.addEventListener('pointerdown',e=>{if(popup&&!popup.contains(e.target)&
 window.golkaRewards = {
   snapshot: null,
   proofs: null,
+  dmSettings: null,
   proofsFilter: 'all',
   theme: { active: 'default', unlocked: ['default'], winter_unlocked: false, winter_available: true, winter_price_gtbucks: 10 },
   gtbucks: 0,
@@ -698,6 +699,58 @@ async function fetchRewardProofs() {
   const res = await request('/rewards/proofs');
   window.golkaRewards.proofs = res;
   return res;
+}
+
+async function fetchDmSettings() {
+  if (state.demo) {
+    const snap = window.golkaRewards.snapshot || await fetchRewardsSnapshot();
+    const dm = {
+      dm_ai: {
+        plan_title: 'GolkaAI Free ($0.07/мес)',
+        is_paid: false,
+        sub: null,
+        free: snap.free_ai || { month_percent: 45, week_percent: 20, window_percent: 0, can_reset: true, reset_cooldown_left: 0, can_topup: true, topup_cooldown_left: 0, topup_month_count: 1, topup_month_max: 5 },
+        model_level: 0,
+        ai_chat_source: 'flash',
+        ai_chat_search: true,
+        ai_images_enabled: true,
+        ai_chat_prompt: 'Помогай пользователю кратко и по делу.',
+        tokens_text: '12 Т',
+      },
+      gtb_premium: snap.gtb_premium || { active: false, force_adult_consent: false },
+      reminders: { enabled: true, can_disable: false },
+      ad_consent: true,
+      theme: window.golkaRewards.theme,
+      gtbucks: window.golkaRewards.gtbucks || 12,
+    };
+    window.golkaRewards.dmSettings = dm;
+    return dm;
+  }
+  const dm = await request('/dm-settings');
+  window.golkaRewards.dmSettings = dm;
+  if (typeof dm?.gtbucks === 'number') window.golkaRewards.gtbucks = dm.gtbucks;
+  if (dm?.theme) window.applyGolkaTheme(dm.theme);
+  return dm;
+}
+
+async function runDmSettingsAction(payload) {
+  if (state.demo) {
+    const dm = window.golkaRewards.dmSettings || await fetchDmSettings();
+    if (payload.action === 'dm_ai_field') dm.dm_ai[payload.field] = payload.value;
+    else if (payload.action === 'reminders') dm.reminders.enabled = !!payload.enabled;
+    else if (payload.action === 'force_adult_consent') dm.gtb_premium.force_adult_consent = !!payload.enabled;
+    else if (payload.action === 'ad_consent') dm.ad_consent = true;
+    toast('Обновлено в демонстрации');
+    return dm;
+  }
+  const dm = await request('/dm-settings', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+  window.golkaRewards.dmSettings = dm;
+  if (typeof dm?.gtbucks === 'number') window.golkaRewards.gtbucks = dm.gtbucks;
+  if (dm?.theme) window.applyGolkaTheme(dm.theme);
+  return dm;
 }
 
 function fmtProofDate(ts) {
@@ -898,25 +951,178 @@ function renderRewardsHtml(snap, focus = '') {
       </div>
     </div>
 
-    <div class="tg-section-title">GolkaAI Free ($0.07/мес)</div>
-    <div class="card${focus === 'free_ai' ? ' is-highlighted' : ''}">
-      <div class="ai-windows" style="margin-top:0">
-        <div class="ai-win"><strong>${escR(fr.month_percent ?? 100)}%</strong><small>месяц</small></div>
-        <div class="ai-win"><strong>${escR(fr.week_percent ?? 100)}%</strong><small>неделя</small></div>
-        <div class="ai-win"><strong>${escR(fr.window_percent ?? 100)}%</strong><small>5 часов</small></div>
-      </div>
-      <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px">
-        <button type="button" class="btn secondary wide" data-reward-watch="free_reset" ${fr.can_reset ? '' : 'disabled'}>
-          🔄 Сбросить лимит (5ч / нед.) за рекламу
-        </button>
-        <small class="caption">${escR(resetHint)}</small>
-        <button type="button" class="btn secondary wide" data-reward-watch="free_topup" ${fr.can_topup ? '' : 'disabled'}>
-          ➕ +10% к месячному лимиту за рекламу
-        </button>
-        <small class="caption">${escR(topupHint)}</small>
-      </div>
+    <div class="tg-section-title">GolkaAI в ЛС</div>
+    <div class="card tg-group">
+      <button type="button" class="row" data-action="open-dm-settings">
+        <div class="row-body">
+          <strong>🤖 Лимиты GolkaAI Free и настройки ЛС</strong>
+          <small>${escR(fr.month_percent ?? 100)}% мес · ${escR(fr.week_percent ?? 100)}% нед · ${escR(fr.window_percent ?? 100)}% 5ч · сброс и +10%</small>
+        </div>
+        <span>›</span>
+      </button>
     </div>
     ${!state.groups?.length ? `<div style="margin-top:12px"><button type="button" class="btn secondary wide" data-action="connect-bot">Подключить группу в боте</button></div>` : ''}
+  `;
+}
+
+function renderDmSettingsHtml(dm, focus = '') {
+  const ai = dm?.dm_ai || {};
+  const fr = ai.free || {};
+  const gp = dm?.gtb_premium || {};
+  const rem = dm?.reminders || { enabled: true, can_disable: false };
+  const ps = typeof isPowerSaveOn === 'function' ? isPowerSaveOn() : document.documentElement.classList.contains('tg-power-save');
+
+  const winData = ai.is_paid && ai.sub ? ai.sub : fr;
+  const resetHint = fr.reset_cooldown_left > 0
+    ? 'Через ' + durR(fr.reset_cooldown_left)
+    : (fr.can_reset ? 'Сбросит 5ч / недельное окно за рекламу' : 'Лимит окон полный или исчерпан месяц');
+  const topupHint = fr.topup_month_count >= (fr.topup_month_max || 5)
+    ? `Максимум на этот месяц (${fr.topup_month_count}/${fr.topup_month_max || 5})`
+    : fr.topup_cooldown_left > 0
+      ? `Через ${durR(fr.topup_cooldown_left)} (${fr.topup_month_count}/${fr.topup_month_max || 5} в мес.)`
+      : `+$0.007 к месяцу за рекламу (${fr.topup_month_count || 0}/${fr.topup_month_max || 5}, 1/день)`;
+
+  const botUser = state?.bot || 'GolMod_bot';
+  return `
+    <div class="tg-section-title">GolkaAI в личных сообщениях</div>
+    <div class="card${focus === 'free_ai' ? ' is-highlighted' : ''}">
+      <div class="row" style="padding:0 0 8px;border:0;min-height:0">
+        <div class="row-body">
+          <strong>${escR(ai.plan_title || 'GolkaAI Free ($0.07/мес)')}</strong>
+          <small>ИИ Токены: ${escR(ai.tokens_text || '0 Т')}</small>
+        </div>
+        <span class="chip ${ai.is_paid ? 'on' : ''}">${ai.is_paid ? 'Подписка' : 'Free'}</span>
+      </div>
+      <div class="ai-windows" style="margin-top:4px">
+        <div class="ai-win"><strong>${escR(winData.month_percent ?? 100)}%</strong><small>месяц</small></div>
+        <div class="ai-win"><strong>${escR(winData.week_percent ?? 100)}%</strong><small>неделя</small></div>
+        <div class="ai-win"><strong>${escR(winData.window_percent ?? 100)}%</strong><small>${escR(winData.window_short || '5 часов')}</small></div>
+      </div>
+      ${!ai.is_paid ? `
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px">
+          <button type="button" class="btn secondary wide" data-reward-watch="free_reset" data-from-dm="1" ${fr.can_reset ? '' : 'disabled'}>
+            🔄 Сбросить окно (5ч / нед.) за рекламу
+          </button>
+          <small class="caption">${escR(resetHint)}</small>
+          <button type="button" class="btn secondary wide" data-reward-watch="free_topup" data-from-dm="1" ${fr.can_topup ? '' : 'disabled'}>
+            ➕ +10% к месячному лимиту за рекламу
+          </button>
+          <small class="caption">${escR(topupHint)}</small>
+        </div>
+      ` : ''}
+    </div>
+
+    <div class="card tg-group">
+      <div class="row">
+        <div class="row-body"><strong>Поиск в интернете (ЛС)</strong><small>Веб-поиск для ответов ИИ в личных сообщениях</small></div>
+        <button type="button" class="switch" role="switch" aria-label="Поиск в интернете" aria-checked="${!!ai.ai_chat_search}" data-dm-toggle="ai_chat_search"></button>
+      </div>
+      <div class="row">
+        <div class="row-body"><strong>Генерация изображений (ЛС)</strong><small>Создание картинок в личном чате с ботом</small></div>
+        <button type="button" class="switch" role="switch" aria-label="Генерация изображений" aria-checked="${!!ai.ai_images_enabled}" data-dm-toggle="ai_images_enabled"></button>
+      </div>
+      <button type="button" class="row" data-action="dm-prompt-edit">
+        <div class="row-body"><strong>Свой промпт ИИ в ЛС</strong><small>${escR((ai.ai_chat_prompt || 'Стандартный промпт').slice(0, 72))}</small></div>
+        <span>›</span>
+      </button>
+      <button type="button" class="row" data-dm-action="dm_ai_clear">
+        <div class="row-body"><strong>Очистить историю в ЛС</strong><small>Сбросить контекст диалога с ботом</small></div>
+        <span>›</span>
+      </button>
+      <button type="button" class="row" data-action="panel-url" data-arg="https://t.me/${escR(botUser)}?start=ask">
+        <div class="row-body"><strong>Модели, приватность и подписки ИИ</strong><small>Открыть меню GolkaAI в личном чате бота</small></div>
+        <span>›</span>
+      </button>
+    </div>
+
+    <div class="tg-section-title">Личные сообщения и приватность</div>
+    <div class="card tg-group">
+      <div class="row">
+        <div class="row-body">
+          <strong>Напоминания бота в ЛС</strong>
+          <small>${rem.can_disable ? 'Отключены или доступны к отключению' : 'Отключаются после оплаты доступа, покупки в боте или в группе >10 активных'}</small>
+        </div>
+        <button type="button" class="switch" role="switch" aria-label="Напоминания в ЛС" aria-checked="${!!rem.enabled}" data-dm-toggle="reminders"></button>
+      </div>
+      <div class="row">
+        <div class="row-body">
+          <strong>Принудительное согласие 18+ РП</strong>
+          <small>${gp.active ? 'Запрос согласия в РП 18+ во всех группах' : 'Доступно с активной подпиской GTBPremium'}</small>
+        </div>
+        <button type="button" class="switch" role="switch" aria-label="Принудительное согласие 18+" aria-checked="${!!gp.force_adult_consent}" data-dm-toggle="force_adult_consent" ${gp.active ? '' : 'disabled'}></button>
+      </div>
+      <div class="row">
+        <div class="row-body"><strong>Согласие на показ рекламы</strong><small>${dm.ad_consent ? 'Подтверждено в боте и приложении' : 'Требуется перед использованием бота в ЛС'}</small></div>
+        ${dm.ad_consent ? '<span class="proof-verified">✓ Активно</span>' : '<button type="button" class="btn secondary" data-dm-action="ad_consent">Подтвердить</button>'}
+      </div>
+    </div>
+
+    <div class="tg-section-title">Интерфейс приложения</div>
+    <div class="card tg-group">
+      <div class="row">
+        <div class="row-body"><strong>Режим энергосбережения</strong><small>Отключает все анимации интерфейса</small></div>
+        <button type="button" class="switch" role="switch" aria-label="Режим энергосбережения" aria-checked="${!!ps}" data-ui-pref="power-save"></button>
+      </div>
+    </div>
+  `;
+}
+
+function renderThemesHtml(snap) {
+  const th = snap?.theme || window.golkaRewards.theme || {};
+  const gtb = Number(snap?.gtbucks?.balance ?? window.golkaRewards.gtbucks ?? 0);
+  const price = Number(snap?.gtbucks?.price_winter_theme ?? th.winter_price_gtbucks ?? 10);
+  const isLegacy = /legacy\.html$/i.test(location.pathname);
+
+  return `
+    <div class="tg-section-title">Цветовая тема</div>
+    <div class="card tg-group">
+      <button type="button" class="row" data-theme-pick="default">
+        <div class="row-body">
+          <strong>🌑 Стандартная (OLED Dark)</strong>
+          <small>Строгая чёрная тема Telegram</small>
+        </div>
+        ${th.active !== 'winter' ? '<span class="proof-verified">✓ Выбрана</span>' : '<span>›</span>'}
+      </button>
+      ${th.winter_unlocked ? `
+        <button type="button" class="row" data-theme-pick="winter">
+          <div class="row-body">
+            <strong>❄️ Зимняя тема</strong>
+            <small>Ледяной градиент и мягкий снегопад · куплена навсегда</small>
+          </div>
+          ${th.active === 'winter' ? '<span class="proof-verified">✓ Выбрана</span>' : '<span>›</span>'}
+        </button>
+      ` : `
+        <div class="row">
+          <div class="row-body">
+            <strong>❄️ Зимняя тема · ${escR(price)} GTBucks</strong>
+            <small>${th.winter_available ? 'Эксклюзив к покупке до 1 января · остаётся навсегда' : 'Продажа завершилась 1 января'}</small>
+          </div>
+          ${th.winter_available ? (
+            gtb >= price
+              ? `<button type="button" class="btn primary" data-theme-buy="winter">Купить за ${escR(price)} GTB</button>`
+              : `<button type="button" class="btn secondary" data-action="open-rewards">${escR(gtb)}/${escR(price)} GTB</button>`
+          ) : '<span class="caption">Закрыто</span>'}
+        </div>
+      `}
+    </div>
+
+    <div class="tg-section-title">Дизайн мини-приложения</div>
+    <div class="card tg-group">
+      <button type="button" class="row" data-design-pick="tg">
+        <div class="row-body">
+          <strong>✨ Telegram дизайн</strong>
+          <small>Современный интерфейс в стиле Telegram</small>
+        </div>
+        ${!isLegacy ? '<span class="proof-verified">✓ Выбран</span>' : '<span>›</span>'}
+      </button>
+      <button type="button" class="row" data-design-pick="legacy">
+        <div class="row-body">
+          <strong>🗂 Легаси дизайн</strong>
+          <small>Классическое оформление предыдущей версии</small>
+        </div>
+        ${isLegacy ? '<span class="proof-verified">✓ Выбран</span>' : '<span>›</span>'}
+      </button>
+    </div>
   `;
 }
 
@@ -1025,8 +1231,10 @@ window.renderLandingRewardsHub = function renderLandingRewardsHub() {
         🎬 Смотреть рекламу · +1 GTBucks
       </button>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
-        <button type="button" class="btn secondary" data-action="open-rewards">🎁 Магазин и AI Free</button>
+        <button type="button" class="btn secondary" data-action="open-rewards">🎁 Магазин GTB</button>
         <button type="button" class="btn secondary" data-action="open-proofs">🏆 Выплаты (${escR(s.total_payouts ?? 0)})</button>
+        <button type="button" class="btn secondary" data-action="open-dm-settings">⚙️ Настройки ЛС</button>
+        <button type="button" class="btn secondary" data-action="open-themes">🎨 Темы</button>
       </div>
     </div>
     <div class="tg-section-title">Подтверждения выплат и лидеры</div>
@@ -1085,6 +1293,32 @@ window.openRewardsSheet = async function openRewardsSheet(focus = '') {
   void epoch;
 };
 
+window.openDmSettingsSheet = async function openDmSettingsSheet(focus = '') {
+  if (window.golkaRewards.promoTimer) { clearInterval(window.golkaRewards.promoTimer); window.golkaRewards.promoTimer = null; }
+  sheet('Настройки ЛС', '<div class="loading"><div class="loader"></div></div>');
+  try {
+    const dm = await fetchDmSettings();
+    if (document.getElementById('dialog')?.open) {
+      document.getElementById('dialog-body').innerHTML = renderDmSettingsHtml(dm, focus);
+    }
+  } catch (e) {
+    document.getElementById('dialog-body').innerHTML = empty(e.message, 'settings');
+  }
+};
+
+window.openThemesSheet = async function openThemesSheet() {
+  if (window.golkaRewards.promoTimer) { clearInterval(window.golkaRewards.promoTimer); window.golkaRewards.promoTimer = null; }
+  sheet('Темы', '<div class="loading"><div class="loader"></div></div>');
+  try {
+    const snap = await fetchRewardsSnapshot();
+    if (document.getElementById('dialog')?.open) {
+      document.getElementById('dialog-body').innerHTML = renderThemesHtml(snap);
+    }
+  } catch (e) {
+    document.getElementById('dialog-body').innerHTML = empty(e.message, 'sparkle');
+  }
+};
+
 window.openPromoAdsSheet = async function openPromoAdsSheet(token) {
   if (window.golkaRewards.promoTimer) { clearInterval(window.golkaRewards.promoTimer); window.golkaRewards.promoTimer = null; }
   sheet('GTBPremium · Промо от друга', '<div class="loading"><div class="loader"></div></div>');
@@ -1129,8 +1363,12 @@ window.handleRewardsStartParam = function handleRewardsStartParam(start) {
     setTimeout(() => window.openProofsSheet(), 60);
     return true;
   }
-  if (s === 'free_ad') {
-    setTimeout(() => window.openRewardsSheet('free_ai'), 60);
+  if (s === 'free_ad' || s === 'dm_settings') {
+    setTimeout(() => window.openDmSettingsSheet('free_ai'), 60);
+    return true;
+  }
+  if (s === 'themes') {
+    setTimeout(() => window.openThemesSheet(), 60);
     return true;
   }
   const m = s.match(/^prem_ad_([A-Za-z0-9_-]{6,64})$/);
@@ -1153,6 +1391,127 @@ document.addEventListener('click', async e => {
   if (proofsBtn) {
     e.stopImmediatePropagation();
     window.openProofsSheet();
+    return;
+  }
+
+  const dmSetBtn = e.target.closest('[data-action="open-dm-settings"]');
+  if (dmSetBtn) {
+    e.stopImmediatePropagation();
+    window.openDmSettingsSheet(dmSetBtn.dataset.arg || '');
+    return;
+  }
+
+  const themesBtn = e.target.closest('[data-action="open-themes"]');
+  if (themesBtn) {
+    e.stopImmediatePropagation();
+    window.openThemesSheet();
+    return;
+  }
+
+  const promptBtn = e.target.closest('[data-action="dm-prompt-edit"]');
+  if (promptBtn) {
+    e.stopImmediatePropagation();
+    const cur = window.golkaRewards.dmSettings?.dm_ai?.ai_chat_prompt || '';
+    sheet('Свой промпт ИИ в ЛС', `
+      <form id="dm-prompt-form">
+        <label class="field-label" for="dm-prompt-input">Промпт помощника в личных сообщениях</label>
+        <textarea id="dm-prompt-input" maxlength="4000" required>${escR(cur)}</textarea>
+        <div class="dialog-actions">
+          <button type="button" class="btn secondary" data-action="dialog-back">Отмена</button>
+          <button type="submit" class="btn primary">Сохранить</button>
+        </div>
+      </form>
+    `);
+    return;
+  }
+
+  const dmToggle = e.target.closest('[data-dm-toggle]');
+  if (dmToggle && !dmToggle.disabled) {
+    e.stopImmediatePropagation();
+    const key = dmToggle.dataset.dmToggle;
+    const next = dmToggle.getAttribute('aria-checked') !== 'true';
+    dmToggle.disabled = true;
+    try {
+      let dm;
+      if (key === 'reminders' || key === 'force_adult_consent') {
+        dm = await runDmSettingsAction({ action: key, enabled: next });
+      } else {
+        dm = await runDmSettingsAction({ action: 'dm_ai_field', field: key, value: next });
+      }
+      document.getElementById('dialog-body').innerHTML = renderDmSettingsHtml(dm);
+      toast('Настройка ЛС сохранена');
+    } catch (err) {
+      toast(err.message);
+    } finally {
+      if (dmToggle.isConnected) dmToggle.disabled = false;
+    }
+    return;
+  }
+
+  const dmAct = e.target.closest('[data-dm-action]');
+  if (dmAct && !dmAct.disabled) {
+    e.stopImmediatePropagation();
+    const act = dmAct.dataset.dmAction;
+    dmAct.disabled = true;
+    try {
+      const dm = await runDmSettingsAction({ action: act });
+      document.getElementById('dialog-body').innerHTML = renderDmSettingsHtml(dm);
+      toast(act === 'dm_ai_clear' ? 'История диалога в ЛС очищена' : 'Согласие на рекламу сохранено');
+    } catch (err) {
+      toast(err.message);
+    } finally {
+      if (dmAct.isConnected) dmAct.disabled = false;
+    }
+    return;
+  }
+
+  const themePick = e.target.closest('[data-theme-pick]');
+  if (themePick && !themePick.disabled) {
+    e.stopImmediatePropagation();
+    const next = themePick.dataset.themePick;
+    themePick.disabled = true;
+    try {
+      const res = await runRewardsAction({ action: 'set_theme', theme: next });
+      const snap = res?.snapshot || await fetchRewardsSnapshot();
+      document.getElementById('dialog-body').innerHTML = renderThemesHtml(snap);
+      toast(next === 'winter' ? '❄️ Зимняя тема включена' : '🌑 Стандартная тема включена');
+    } catch (err) {
+      toast(err.message);
+    } finally {
+      if (themePick.isConnected) themePick.disabled = false;
+    }
+    return;
+  }
+
+  const themeBuy = e.target.closest('[data-theme-buy]');
+  if (themeBuy && !themeBuy.disabled) {
+    e.stopImmediatePropagation();
+    themeBuy.disabled = true;
+    try {
+      const res = await runRewardsAction({ action: 'buy_winter_theme' });
+      const snap = res?.snapshot || await fetchRewardsSnapshot();
+      document.getElementById('dialog-body').innerHTML = renderThemesHtml(snap);
+      toast('❄️ Зимняя тема куплена и включена!');
+    } catch (err) {
+      toast(err.message);
+    } finally {
+      if (themeBuy.isConnected) themeBuy.disabled = false;
+    }
+    return;
+  }
+
+  const designPick = e.target.closest('[data-design-pick]');
+  if (designPick && !designPick.disabled) {
+    e.stopImmediatePropagation();
+    const design = designPick.dataset.designPick === 'legacy' ? 'legacy' : 'tg';
+    try { localStorage.setItem('golka.uiDesign', design); } catch {}
+    const u = new URL(design === 'legacy' ? 'legacy.html' : 'index.html', location.href);
+    u.search = location.search;
+    u.hash = location.hash;
+    const sp = new URLSearchParams(u.search);
+    sp.delete('design');
+    u.search = sp.toString() ? '?' + sp.toString() : '';
+    location.replace(u.href);
     return;
   }
 
@@ -1212,6 +1571,12 @@ document.addEventListener('click', async e => {
       await watchAdsgram(purpose, target, promoToken);
       if (purpose === 'prem_promo') {
         await window.openPromoAdsSheet(target);
+      } else if (watchBtn.dataset.fromDm === '1') {
+        const dm = await fetchDmSettings();
+        if (document.getElementById('dialog')?.open) {
+          document.getElementById('dialog-body').innerHTML = renderDmSettingsHtml(dm, 'free_ai');
+        }
+        window.hydrateLandingRewardsHub?.();
       } else {
         const snap = await fetchRewardsSnapshot();
         if (document.getElementById('dialog')?.open) {
@@ -1280,6 +1645,26 @@ document.addEventListener('click', async e => {
     }
   }
 }, true);
+
+document.addEventListener('submit', async e => {
+  if (e.target.id !== 'dm-prompt-form') return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  const btn = e.target.querySelector('[type=submit]');
+  const val = document.getElementById('dm-prompt-input')?.value?.trim() || '';
+  if (btn) btn.disabled = true;
+  try {
+    await runDmSettingsAction({ action: 'dm_ai_field', field: 'ai_chat_prompt', value: val });
+    toast('Промпт ИИ в ЛС обновлён');
+    await dialogBack();
+    await window.openDmSettingsSheet();
+  } catch (err) {
+    toast(err.message);
+  } finally {
+    if (btn?.isConnected) btn.disabled = false;
+  }
+}, true);
+
   if (document.documentElement.getAttribute('data-theme') === 'winter') {
     ensureSnowLayer(true);
   }
