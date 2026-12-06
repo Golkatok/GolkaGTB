@@ -1,4 +1,4 @@
-/* GTBucks, AdsGram Rewarded (block 63961), GolkaAI Free ad reset/topup, Friend 3-ad Promo, & Winter Theme */
+/* GTBucks, AdsGram Rewarded (block 63980), GolkaAI Free ad reset/topup, Friend 3-ad Promo, & Winter Theme */
 (() => {
 'use strict';
 
@@ -82,7 +82,7 @@ async function fetchRewardsSnapshot(promoToken = '') {
   if (state.demo) {
     const unlocked = [...window.golkaRewards.theme.unlocked];
     const snap = {
-      block_id: '63961',
+      block_id: '63980',
       gtbucks: {
         balance: window.golkaRewards.gtbucks || 12,
         per_ad: 1,
@@ -221,7 +221,7 @@ function fmtProofDate(ts) {
 function renderAdPlacementsCard() {
   return `
     <div class="ad-placement-box">
-      <strong>Места показа рекламы (AdsGram Rewarded · #63961)</strong>
+      <strong>Места показа рекламы (AdsGram Rewarded · #63980)</strong>
       <small>
         1) Главный экран и окно «GTBucks и награды» — кнопка <b>«🎬 Смотреть рекламу · +1 GTBucks»</b>;<br>
         2) Раздел <b>GolkaAI Free</b> — кнопки сброса лимита и пополнения +10%;<br>
@@ -264,7 +264,7 @@ async function watchAdsgram(purpose, target = '', promoToken = '') {
       method: 'POST',
       body: JSON.stringify({ purpose, target }),
     });
-    const controller = sdk.init({ blockId: String(intent.block_id || '63961') });
+    const controller = sdk.init({ blockId: String(intent.block_id || '63980') });
     await controller.show();
 
     const deadline = Date.now() + 9000;
@@ -358,7 +358,7 @@ function renderRewardsHtml(snap, focus = '') {
     </div>
     <div class="gtb-hero-card">
       <div class="gtb-hero-top">
-        <span class="gtb-pill">GTBucks · Блок 63961</span>
+        <span class="gtb-pill">GTBucks · Блок 63980</span>
         <span class="caption">${escR(capsLine)}</span>
       </div>
       <div class="gtb-balance">${escR(g.balance ?? 0)} <span>GTBucks</span></div>
@@ -687,7 +687,7 @@ window.renderLandingRewardsHub = function renderLandingRewardsHub() {
   return `
     <div class="gtb-hero-card">
       <div class="gtb-hero-top">
-        <span class="gtb-pill">🎬 AdsGram Rewarded · #63961</span>
+        <span class="gtb-pill">🎬 AdsGram Rewarded · #63980</span>
         <span class="caption">${escR(g.day_used || 0)}/${escR(g.day_max || 5)} сегодня</span>
       </div>
       <div class="gtb-balance">${escR(g.balance ?? 0)} <span>GTBucks</span></div>

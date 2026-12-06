@@ -760,10 +760,10 @@ const EXACT = {
 
   // Rewards, Proofs, Themes & DM Settings
   'Награды': 'Rewards',
-  'Места показа рекламы (AdsGram Rewarded · #63961)': 'Ad Placements (AdsGram Rewarded · #63961)',
+  'Места показа рекламы (AdsGram Rewarded · #63980)': 'Ad Placements (AdsGram Rewarded · #63980)',
   'Реклама запускается только по нажатию кнопки пользователем.': 'Ads are only shown when explicitly triggered by a user button tap.',
-  'GTBucks · Блок 63961': 'GTBucks · Block 63961',
-  '🎬 AdsGram Rewarded · #63961': '🎬 AdsGram Rewarded · #63961',
+  'GTBucks · Блок 63980': 'GTBucks · Block 63980',
+  '🎬 AdsGram Rewarded · #63980': '🎬 AdsGram Rewarded · #63980',
   '🎬 Смотреть рекламу · +1 GTBucks': '🎬 Watch Ad · +1 GTBucks',
   'Смотрите короткую рекламу AdsGram и получайте GTBucks, GTBPremium на 3 дня, Зимнюю тему или сброс лимита GolkaAI Free.': 'Watch a short AdsGram ad to earn GTBucks, 3-day GTBPremium, Winter theme, or GolkaAI Free limit reset.',
   'Магазин за GTBucks': 'GTBucks Shop',
